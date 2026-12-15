@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BRQMouseStudio</AssemblyName>
+    <RootNamespace>BRQMouseStudio</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+    <Version>0.1.0</Version>
+    <AssemblyTitle>BRQ Mouse Studio</AssemblyTitle>
+    <Product>BRQ Mouse Studio</Product>
+    <Authors>BRQ Mouse Studio</Authors>
+    <Description>Local, user-controlled mouse automation for Windows.</Description>
+  </PropertyGroup>
+</Project>
