@@ -100,7 +100,7 @@ internal sealed class MacroToolForm : Form
         root.Controls.Add(controls, 0, 0); root.Controls.Add(eventList, 0, 1);
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
         actions.Controls.Add(count); actions.Controls.Add(continuous); actions.Controls.Add(MakeButton("Play", async (_, _) => await PlayAsync())); actions.Controls.Add(MakeButton("Stop / F6", (_, _) => playback?.Cancel()));
-        actions.Controls.Add(MakeButton("Delete selected", (_, _) => DeleteSelected())); actions.Controls.Add(MakeButton("Move up", (_, _) => Move(-1))); actions.Controls.Add(MakeButton("Save", (_, _) => Save())); actions.Controls.Add(MakeButton("Load", (_, _) => Load()));
+        actions.Controls.Add(MakeButton("Delete selected", (_, _) => DeleteSelected())); actions.Controls.Add(MakeButton("Move up", (_, _) => MoveSelectedEvent(-1))); actions.Controls.Add(MakeButton("Save", (_, _) => Save())); actions.Controls.Add(MakeButton("Load", (_, _) => LoadMacroDialog()));
         root.Controls.Add(actions, 0, 2);
         FormClosing += (_, _) => { StopRecording(); playback?.Cancel(); };
         FormClosed += (_, _) => engine.Dispose();
@@ -124,9 +124,9 @@ internal sealed class MacroToolForm : Form
     }
     private void RefreshEvents() { eventList.Items.Clear(); foreach (var e in engine.Events) eventList.Items.Add($"+{e.DelayMs,5}ms  {e.Type,-7}  {e.Code}  ({e.X},{e.Y})"); }
     private void DeleteSelected() { int i = eventList.SelectedIndex; if (i < 0) return; var items = engine.Events.ToList(); items.RemoveAt(i); Replace(items); }
-    private void Move(int d) { int i = eventList.SelectedIndex, j = i + d; var items = engine.Events.ToList(); if (i < 0 || j < 0 || j >= items.Count) return; (items[i], items[j]) = (items[j], items[i]); Replace(items); eventList.SelectedIndex = j; }
+    private void MoveSelectedEvent(int d) { int i = eventList.SelectedIndex, j = i + d; var items = engine.Events.ToList(); if (i < 0 || j < 0 || j >= items.Count) return; (items[i], items[j]) = (items[j], items[i]); Replace(items); eventList.SelectedIndex = j; }
     private void Replace(List<MacroEvent> events) { engine.ReplaceEvents(events); RefreshEvents(); }
     private void Save() { using var d = new SaveFileDialog { Filter = "BRQ Macro (*.brqmacro.json)|*.brqmacro.json", FileName = "macro.brqmacro.json" }; if (d.ShowDialog(this) == DialogResult.OK) try { engine.ExportJson(d.FileName); } catch (Exception e) { MessageBox.Show(this, e.Message); } }
-    private void Load() { using var d = new OpenFileDialog { Filter = "BRQ Macro (*.brqmacro.json)|*.brqmacro.json" }; if (d.ShowDialog(this) == DialogResult.OK) try { engine.ImportJson(d.FileName); RefreshEvents(); } catch (Exception e) { MessageBox.Show(this, e.Message); } }
+    private void LoadMacroDialog() { using var d = new OpenFileDialog { Filter = "BRQ Macro (*.brqmacro.json)|*.brqmacro.json" }; if (d.ShowDialog(this) == DialogResult.OK) try { engine.ImportJson(d.FileName); RefreshEvents(); } catch (Exception e) { MessageBox.Show(this, e.Message); } }
     private static Button MakeButton(string text, EventHandler click) { var b = new Button { Text = text, AutoSize = true, Height = 36, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(63, 42, 91), ForeColor = Color.White }; b.Click += click; return b; }
 }

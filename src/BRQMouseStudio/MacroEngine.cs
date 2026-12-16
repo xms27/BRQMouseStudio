@@ -227,7 +227,6 @@ internal sealed class MacroEngine : IDisposable
         return CallNextHookEx(keyboardHook, code, message, data);
     }
 
-    private bool IsRecording { get { lock (sync) return recording; } }
     private void Append(MacroEventType type, string code, int x, int y)
     {
         lock (sync)
