@@ -6,8 +6,12 @@ namespace BRQMouseStudio;
 
 internal static class AdvancedTools
 {
-    internal static void ShowScreen(IWin32Window owner) { using var form = new ScreenToolForm(); form.ShowDialog(owner); }
-    internal static void ShowMacro(IWin32Window owner) { using var form = new MacroToolForm(); form.ShowDialog(owner); }
+    private static ScreenToolForm? screenDialog;
+    private static MacroToolForm? macroDialog;
+    internal static bool HasActiveOperation => screenDialog?.IsActive == true || macroDialog?.IsActive == true;
+    internal static void StopAll() { screenDialog?.StopCurrent(); macroDialog?.StopCurrent(); }
+    internal static void ShowScreen(IWin32Window owner) { using var form = new ScreenToolForm(); screenDialog = form; try { form.ShowDialog(owner); } finally { screenDialog = null; } }
+    internal static void ShowMacro(IWin32Window owner) { using var form = new MacroToolForm(); macroDialog = form; try { form.ShowDialog(owner); } finally { macroDialog = null; } }
 }
 
 internal sealed class ScreenToolForm : Form
@@ -17,10 +21,14 @@ internal sealed class ScreenToolForm : Form
     private readonly NumericUpDown delay = new() { Minimum = 0, Maximum = 86400000, Value = 0, Width = 120 };
     private readonly PictureBox preview = new() { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.FromArgb(24, 20, 32) };
     private readonly ListBox points = new() { Dock = DockStyle.Fill };
+    private readonly NumericUpDown repeatCount = new() { Minimum = 1, Maximum = 1000000, Value = 1, Width = 90 };
+    private readonly CheckBox repeatContinuously = new() { Text = "Continuous", AutoSize = true };
     private readonly List<ScreenActions.TargetPoint> targets = [];
     private ScreenActions.ScreenCapture? capture;
     private CancellationTokenSource? runCts;
     private bool running;
+    internal bool IsActive => running;
+    internal void StopCurrent() => runCts?.Cancel();
 
     internal ScreenToolForm()
     {
@@ -39,6 +47,7 @@ internal sealed class ScreenToolForm : Form
         root.Controls.Add(points, 1, 1);
         var edit = new FlowLayoutPanel { Dock = DockStyle.Fill };
         edit.Controls.Add(Button("Remove selected", (_, _) => RemoveSelected())); edit.Controls.Add(Button("Move up", (_, _) => MoveSelected(-1))); edit.Controls.Add(Button("Move down", (_, _) => MoveSelected(1)));
+        edit.Controls.Add(new Label { Text = "Passes", AutoSize = true, Padding = new Padding(4, 9, 0, 0) }); edit.Controls.Add(repeatCount); edit.Controls.Add(repeatContinuously);
         edit.Controls.Add(Button("Preview points", (_, _) => ShowPoints())); edit.Controls.Add(Button("Start", async (_, _) => await RunPointsAsync())); edit.Controls.Add(Button("Stop / F6", (_, _) => runCts?.Cancel()));
         root.Controls.Add(edit, 0, 2); root.SetColumnSpan(edit, 2);
         FormClosing += (_, _) => { runCts?.Cancel(); capture?.Image.Dispose(); };
@@ -70,7 +79,7 @@ internal sealed class ScreenToolForm : Form
     {
         if (running) return; if (targets.Count == 0) { MessageBox.Show(this, "Add points by clicking the captured display preview first."); return; }
         running = true; runCts = new CancellationTokenSource(); var token = runCts.Token;
-        try { foreach (var point in targets.ToArray()) { token.ThrowIfCancellationRequested(); await Task.Run(() => ScreenActions.Execute(point, token), token); } }
+        try { int pass = 0; var snapshot = targets.ToArray(); while (repeatContinuously.Checked || pass < repeatCount.Value) { foreach (var point in snapshot) { token.ThrowIfCancellationRequested(); await Task.Run(() => ScreenActions.Execute(point, token), token); } pass++; } }
         catch (OperationCanceledException) { }
         catch (Exception e) { MessageBox.Show(this, e.Message, "Screen action stopped safely", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         finally { runCts.Dispose(); runCts = null; running = false; }
@@ -88,6 +97,8 @@ internal sealed class MacroToolForm : Form
     private readonly Label status = new() { AutoSize = true, ForeColor = Color.MediumAquamarine };
     private CancellationTokenSource? playback;
     private bool recording;
+    internal bool IsActive => recording || playback is not null;
+    internal void StopCurrent() { if (recording) StopRecording(); playback?.Cancel(); }
 
     internal MacroToolForm()
     {

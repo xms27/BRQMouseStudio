@@ -84,7 +84,8 @@ internal static class ScreenActions
         if (point.CapturedTopology is null || point.CapturedTopology.Count == 0)
             throw new InvalidOperationException("The point has no captured display topology.");
 
-        if (point.DelayMilliseconds > 0) cancellationToken.WaitHandle.WaitOne(point.DelayMilliseconds);
+        if (point.DelayMilliseconds > 0 && cancellationToken.WaitHandle.WaitOne(point.DelayMilliseconds))
+            cancellationToken.ThrowIfCancellationRequested();
         cancellationToken.ThrowIfCancellationRequested();
         lock (ExecutionLock)
         {

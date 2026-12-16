@@ -428,6 +428,7 @@ internal sealed class MainForm : Form
     {
         runCts?.Cancel();
         KeyboardInput.ReleaseAll();
+        AdvancedTools.StopAll();
     }
 
     private void SetRunning(bool active)
@@ -490,9 +491,9 @@ internal sealed class MainForm : Form
     {
         if (m.Msg == WmHotkey && m.WParam.ToInt32() == HotkeyId)
         {
-            if (IsRunning) StopRun();
+            if (IsRunning || AdvancedTools.HasActiveOperation) StopRun();
             else if (tabs.SelectedTab == keyboardPage) _ = StartKeyboardAsync();
-            else _ = StartMouseAsync();
+            else if (tabs.SelectedTab == mousePage) _ = StartMouseAsync();
         }
         base.WndProc(ref m);
     }
