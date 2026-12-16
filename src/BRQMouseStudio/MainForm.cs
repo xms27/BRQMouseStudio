@@ -15,6 +15,8 @@ internal sealed class MainForm : Form
     private readonly TabControl tabs = new();
     private readonly TabPage mousePage = new();
     private readonly TabPage keyboardPage = new();
+    private readonly TabPage screenPage = new();
+    private readonly TabPage macroPage = new();
     private readonly ComboBox actionBox = new();
     private readonly NumericUpDown intervalInput = new();
     private readonly ComboBox unitBox = new();
@@ -83,11 +85,13 @@ internal sealed class MainForm : Form
         tabs.BackColor = Background;
         mousePage.BackColor = Background;
         keyboardPage.BackColor = Background;
-        tabs.TabPages.AddRange([mousePage, keyboardPage]);
+        tabs.TabPages.AddRange([mousePage, keyboardPage, screenPage, macroPage]);
         Controls.Add(tabs);
 
         BuildMousePage();
         BuildKeyboardPage();
+        BuildAdvancedEntryPage(screenPage, "إجراءات الشاشة", "Open Screen Actions", "افتح معاينة الشاشة وأضف نقاطًا بالنقر عليها.", () => AdvancedTools.ShowScreen(this));
+        BuildAdvancedEntryPage(macroPage, "مسجل الماكرو", "Open Macro Recorder", "ابدأ التسجيل يدويًا فقط، ثم أوقفه لتحرير الخطوات وحفظها محليًا.", () => AdvancedTools.ShowMacro(this));
 
         FormClosing += (_, _) =>
         {
@@ -263,6 +267,8 @@ internal sealed class MainForm : Form
         RightToLeftLayout = isArabic;
         mousePage.Text = isArabic ? "أتمتة الماوس" : "Mouse Automation";
         keyboardPage.Text = isArabic ? "أتمتة لوحة المفاتيح" : "Keyboard Automation";
+        screenPage.Text = isArabic ? "إجراءات الشاشة" : "Screen Actions";
+        macroPage.Text = isArabic ? "تسجيل الماكرو" : "Macro Recorder";
         languageButton.Text = isArabic ? "EN" : "عربي";
         Find("title").Text = isArabic ? "إعداد تكرار الماوس" : "Mouse repeat settings";
         Find("hint").Text = isArabic ? "محلي وواضح. لا يبدأ أي إجراء قبل ضغط ابدأ." : "Runs locally. Nothing starts until you press Start.";
@@ -461,6 +467,17 @@ internal sealed class MainForm : Form
     {
         bool active = IsRunning;
         keyStatus.Text = active ? (isArabic ? "●  يعمل" : "●  RUNNING") : (isArabic ? "●  متوقف" : "●  STOPPED");
+    }
+
+    private void BuildAdvancedEntryPage(TabPage page, string arabicTitle, string englishTitle, string arabicHint, Action open)
+    {
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(28), RowCount = 4, ColumnCount = 1, BackColor = Background };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 60)); layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 72));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64)); layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var title = MakeLabel(isArabic ? arabicTitle : englishTitle, 20, Color.White, true); title.Dock = DockStyle.Fill; title.TextAlign = ContentAlignment.MiddleLeft;
+        var hint = MakeLabel(isArabic ? arabicHint : "Run this tool only when you explicitly choose to open it.", 10, Color.FromArgb(174, 165, 188), false); hint.Dock = DockStyle.Fill; hint.AutoSize = false;
+        var button = new Button { Text = isArabic ? "فتح" : englishTitle, Dock = DockStyle.Fill, Height = 48 }; StyleButton(button, Purple, Color.White); button.Click += (_, _) => open();
+        layout.Controls.Add(title, 0, 0); layout.Controls.Add(hint, 0, 1); layout.Controls.Add(button, 0, 2); page.Controls.Add(layout);
     }
 
     private Panel MakeCard(TableLayoutPanel root, int row, out Label title)
