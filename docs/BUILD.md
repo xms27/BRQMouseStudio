@@ -43,7 +43,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 ## رفع الحزمة لموقع التنزيل
 
-رابط التنزيل المباشر في الموقع يشير إلى أصل GitHub Release المرفوع: `https://github.com/xms27/BRQMouseStudio/releases/download/v0.2.0/BRQMouseStudio-Setup-0.2.0-win-x64.exe` (49,303,419 bytes؛ 47.0 MiB). المنتج موسوم Preview صراحةً حتى إتمام اختبار Windows العملي.
+رابط التنزيل المباشر في الموقع يشير إلى أصل GitHub Release المرفوع: `https://github.com/xms27/BRQMouseStudio/releases/download/v0.2.0/BRQMouseStudio-Setup-0.2.0-win-x64.exe` (49,297,861 bytes؛ 47.0 MiB). المنتج موسوم Preview صراحةً حتى إتمام اختبار Windows العملي.
 
 ## مراجع البناء
 
