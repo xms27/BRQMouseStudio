@@ -50,6 +50,10 @@ internal sealed class MainForm : Form
     private readonly Label keyStatus = new();
     private readonly Label keyCounter = new();
     private readonly Label keyHint = new();
+    private readonly Label runtimeLabel = new();
+    private readonly Label keyRuntimeLabel = new();
+    private readonly Stopwatch runClock = new();
+    private readonly System.Windows.Forms.Timer runtimeTimer = new() { Interval = 1000 };
 
     private CancellationTokenSource? runCts;
     private Task? runTask;
@@ -60,6 +64,8 @@ internal sealed class MainForm : Form
     private TaskCompletionSource? pauseSource;
     private bool isClosing;
     private long completed;
+    private long activeTarget;
+    private int estimatedStepMs;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
@@ -84,6 +90,7 @@ internal sealed class MainForm : Form
 
     private void BuildUi()
     {
+        runtimeTimer.Tick += (_, _) => UpdateRuntimeLabels();
         tabs.Dock = DockStyle.Fill;
         tabs.Appearance = TabAppearance.Normal;
         tabs.SizeMode = TabSizeMode.Fixed;
@@ -159,8 +166,9 @@ internal sealed class MainForm : Form
         var livePanel = new Panel { Dock = DockStyle.Fill, BackColor = Panel, Padding = new Padding(15, 12, 15, 8) };
         status.AutoSize = true; status.Location = new Point(14, 12); status.Font = new Font(Font, FontStyle.Bold); status.ForeColor = Color.FromArgb(110, 215, 159);
         counter.AutoSize = true; counter.Location = new Point(14, 44); counter.Font = new Font("Segoe UI", 13F, FontStyle.Bold); counter.ForeColor = Color.White;
+        runtimeLabel.AutoSize = true; runtimeLabel.Location = new Point(14, 77); runtimeLabel.ForeColor = Color.FromArgb(184, 171, 208);
         hotkeyLabel.AutoSize = true; hotkeyLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right; hotkeyLabel.Location = new Point(Width - 225, 23); hotkeyLabel.ForeColor = Color.FromArgb(184, 171, 208);
-        livePanel.Controls.AddRange([status, counter, hotkeyLabel]); root.Controls.Add(livePanel, 0, 5);
+        livePanel.Controls.AddRange([status, counter, runtimeLabel, hotkeyLabel]); root.Controls.Add(livePanel, 0, 5);
 
         var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, Padding = new Padding(0, 14, 0, 0), BackColor = Background };
         for (int i = 0; i < 4; i++) actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
@@ -230,13 +238,14 @@ internal sealed class MainForm : Form
         var footer = new Panel { Dock = DockStyle.Fill, BackColor = Background };
         keyStatus.AutoSize = true; keyStatus.Location = new Point(2, 5); keyStatus.Font = new Font(Font, FontStyle.Bold); keyStatus.ForeColor = Color.FromArgb(110, 215, 159);
         keyCounter.AutoSize = true; keyCounter.Location = new Point(2, 30); keyCounter.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        keyRuntimeLabel.AutoSize = true; keyRuntimeLabel.Location = new Point(2, 55); keyRuntimeLabel.ForeColor = Color.FromArgb(184, 171, 208);
         StyleButton(keyStartButton, Purple, Color.White); keyStartButton.Dock = DockStyle.None; keyStartButton.Size = new Size(138, 42); keyStartButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyStartButton.Location = new Point(Math.Max(0, Width - 450), 5);
         StyleButton(keyStopButton, Color.FromArgb(63, 37, 50), Color.FromArgb(255, 149, 170)); keyStopButton.Dock = DockStyle.None; keyStopButton.Size = new Size(138, 42); keyStopButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyStopButton.Location = new Point(Math.Max(0, Width - 150), 50);
         StyleButton(keyPauseButton, Panel, Color.White); keyPauseButton.Dock = DockStyle.None; keyPauseButton.Size = new Size(138, 42); keyPauseButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyPauseButton.Location = new Point(Math.Max(0, Width - 300), 5);
         StyleButton(keyResumeButton, Panel, Color.White); keyResumeButton.Dock = DockStyle.None; keyResumeButton.Size = new Size(138, 42); keyResumeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyResumeButton.Location = new Point(Math.Max(0, Width - 300), 50);
         keyPauseButton.Click += (_, _) => PauseRun(); keyResumeButton.Click += (_, _) => ResumeRun();
         keyStartButton.Click += async (_, _) => await StartKeyboardAsync(); keyStopButton.Click += (_, _) => StopRun();
-        footer.Controls.AddRange([keyStatus, keyCounter, keyStartButton, keyPauseButton, keyResumeButton, keyStopButton]); grid.Controls.Add(footer, 0, 8);
+        footer.Controls.AddRange([keyStatus, keyCounter, keyRuntimeLabel, keyStartButton, keyPauseButton, keyResumeButton, keyStopButton]); grid.Controls.Add(footer, 0, 8);
     }
 
     private Panel MakeKeyboardCard() => new() { Dock = DockStyle.Fill, BackColor = Panel, Padding = new Padding(12, 14, 12, 10), Margin = new Padding(0, 0, 0, 6) };
@@ -357,6 +366,7 @@ internal sealed class MainForm : Form
         if (!TryGetMouseDelay(out int delayMs)) return;
         var action = (MouseAction)actionBox.SelectedIndex;
         long target = continuous.Checked ? long.MaxValue : (long)countInput.Value;
+        activeTarget = target; estimatedStepMs = delayMs;
         await RunExclusiveAsync(async token =>
         {
             for (long i = 0; i < target && !token.IsCancellationRequested; i++)
@@ -385,6 +395,8 @@ internal sealed class MainForm : Form
         int interval = Math.Max(10, (int)keyIntervalInput.Value);
         int holdDuration = (int)keyDurationInput.Value;
         long target = keyContinuous.Checked ? long.MaxValue : (long)keyCountInput.Value;
+        activeTarget = mode == 2 && !keyContinuous.Checked ? target * sequence.Length : mode == 1 ? 1 : target;
+        estimatedStepMs = Math.Max(10, interval + holdDuration);
         await RunExclusiveAsync(async token =>
         {
             long done = 0;
@@ -453,6 +465,7 @@ internal sealed class MainForm : Form
         runCts = new CancellationTokenSource();
         var token = runCts.Token;
         completed = 0;
+        runClock.Restart(); runtimeTimer.Start();
         SetRunning(true); UpdateProgress(0);
         runTask = ExecuteAndCleanupAsync(operation, token);
         await runTask;
@@ -470,6 +483,7 @@ internal sealed class MainForm : Form
         {
             KeyboardInput.ReleaseAll();
             runPaused = false; pauseSource?.TrySetResult(); pauseSource = null;
+            runClock.Stop(); runtimeTimer.Stop();
             runCts?.Dispose(); runCts = null; runTask = null; runActive = false;
             SetRunning(false);
         }
@@ -493,6 +507,7 @@ internal sealed class MainForm : Form
     {
         if (!IsRunning || runPaused) return;
         runPaused = true;
+        runClock.Stop();
         pauseSource = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         UpdateStatus(); UpdateKeyStatus(); SetRunControlState();
     }
@@ -501,6 +516,7 @@ internal sealed class MainForm : Form
     {
         if (!runPaused) return;
         runPaused = false;
+        runClock.Start();
         pauseSource?.TrySetResult(); pauseSource = null;
         UpdateStatus(); UpdateKeyStatus(); SetRunControlState();
     }
@@ -531,6 +547,7 @@ internal sealed class MainForm : Form
         completed = count;
         UpdateCounter(count);
         keyCounter.Text = isArabic ? $"الضغطات المنفذة   {count:N0}" : $"Key presses completed   {count:N0}";
+        UpdateRuntimeLabels();
     }
 
     private void UpdateCounter(long count)
@@ -538,6 +555,18 @@ internal sealed class MainForm : Form
         if (isClosing || IsDisposed || Disposing) return;
         if (InvokeRequired) { BeginInvoke(() => UpdateCounter(count)); return; }
         counter.Text = isArabic ? $"العمليات المنفذة   {count:N0}" : $"Actions completed   {count:N0}";
+    }
+
+    private void UpdateRuntimeLabels()
+    {
+        var elapsed = runClock.Elapsed;
+        string elapsedText = $"{(int)elapsed.TotalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+        double remainingMs = Math.Min((double)Math.Max(0, activeTarget - completed) * Math.Max(estimatedStepMs, 1), TimeSpan.MaxValue.TotalMilliseconds);
+        string remaining = activeTarget == long.MaxValue
+            ? (isArabic ? "متبقي: مستمر" : "Remaining: continuous")
+            : $"{(isArabic ? "متبقي تقريبًا: " : "Approx. remaining: ")}{TimeSpan.FromMilliseconds(remainingMs).ToString(@"d\.hh\:mm\:ss")}";
+        string label = isArabic ? $"المنقضي: {elapsedText}  ·  {remaining}" : $"Elapsed: {elapsedText}  ·  {remaining}";
+        runtimeLabel.Text = label; keyRuntimeLabel.Text = label;
     }
 
     private void UpdateStatus()
