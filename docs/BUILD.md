@@ -27,9 +27,13 @@ Set-ExecutionPolicy -Scope Process Bypass
 ## الملفات الناتجة
 
 - التطبيق المستقل: `src/BRQMouseStudio/bin/Release/net8.0-windows/win-x64/publish/BRQMouseStudio.exe`
-- مثبّت التوزيع: `artifacts/installer/BRQMouseStudio-Setup-0.1.0-win-x64.exe`
+- مثبّت التوزيع: `artifacts/installer/BRQMouseStudio-Setup-0.2.0-win-x64.exe`
 
 حزمة .NET ذاتية الاحتواء تتضمن runtime الخاص بها؛ حجمها أكبر من تطبيق يعتمد على runtime مثبت مسبقًا. توثيق Microsoft يوضح أن نشر single-file خاص بنظام التشغيل والمعمارية، لذا استهدفنا Windows x64 صراحةً [1].
+
+## الإصدار 0.2.0 الجاري
+
+يضيف هذا التحديث واجهة لوحة مفاتيح أولية إلى وظائف الماوس الموجودة. Screen Actions وMacro Recorder والتحكم Pause/Resume والحفظ المحلي واختبارات التشغيل الفعلية لا تعتبر مكتملة في هذه المرحلة.
 
 ## الاختبار قبل التوزيع
 
@@ -39,7 +43,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 ## رفع الحزمة لموقع التنزيل
 
-بعد البناء، أنشئ مجلد `downloads` في جذر الموقع وانسخ إليه ملف المثبّت الناتج، ثم غيّر رابط التنزيل في `index.html` من حزمة المصدر إلى `BRQMouseStudio-Setup-0.1.0-win-x64.exe`. لا تفعل ذلك قبل التأكد من وجود الملف واختباره. في نسخة المصدر الحالية، زر التنزيل يحمّل ملف المصدر ويصرّح بأنه ليس مثبّتًا.
+بعد البناء، أنشئ مجلد `downloads` في جذر الموقع وانسخ إليه ملف المثبّت الناتج، ثم غيّر رابط التنزيل في `index.html` من حزمة المصدر إلى `BRQMouseStudio-Setup-0.2.0-win-x64.exe`. لا تفعل ذلك قبل التأكد من وجود الملف واختباره. في نسخة المصدر الحالية، زر التنزيل يحمّل ملف المصدر ويصرّح بأنه ليس مثبّتًا.
 
 ## مراجع البناء
 

@@ -13,10 +13,10 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>embedded</DebugType>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <AssemblyTitle>BRQ Mouse Studio</AssemblyTitle>
     <Product>BRQ Mouse Studio</Product>
     <Authors>BRQ Mouse Studio</Authors>
-    <Description>Local, user-controlled mouse automation for Windows.</Description>
+    <Description>Local, user-controlled mouse and keyboard automation for Windows.</Description>
   </PropertyGroup>
 </Project>
