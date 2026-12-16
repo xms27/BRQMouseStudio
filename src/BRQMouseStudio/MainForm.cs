@@ -28,6 +28,10 @@ internal sealed class MainForm : Form
     private readonly Label counter = new();
     private readonly Label hotkeyLabel = new();
     private readonly Button languageButton = new();
+    private readonly Button pauseButton = new();
+    private readonly Button resumeButton = new();
+    private readonly Button keyPauseButton = new();
+    private readonly Button keyResumeButton = new();
 
     private readonly ComboBox keyBox = new();
     private readonly ComboBox keyModeBox = new();
@@ -52,6 +56,8 @@ internal sealed class MainForm : Form
     private bool isArabic = true;
     private bool hotkeyRegistered;
     private bool runActive;
+    private bool runPaused;
+    private TaskCompletionSource? pauseSource;
     private bool isClosing;
     private long completed;
 
@@ -73,6 +79,7 @@ internal sealed class MainForm : Form
         MaximizeBox = true;
         BuildUi();
         ApplyLanguage();
+        LoadPreferences();
     }
 
     private void BuildUi()
@@ -95,6 +102,7 @@ internal sealed class MainForm : Form
 
         FormClosing += (_, _) =>
         {
+            SavePreferences();
             isClosing = true;
             runCts?.Cancel();
             KeyboardInput.ReleaseAll();
@@ -154,11 +162,13 @@ internal sealed class MainForm : Form
         hotkeyLabel.AutoSize = true; hotkeyLabel.Anchor = AnchorStyles.Top | AnchorStyles.Right; hotkeyLabel.Location = new Point(Width - 225, 23); hotkeyLabel.ForeColor = Color.FromArgb(184, 171, 208);
         livePanel.Controls.AddRange([status, counter, hotkeyLabel]); root.Controls.Add(livePanel, 0, 5);
 
-        var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(0, 14, 0, 0), BackColor = Background };
-        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50)); actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        var actions = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, Padding = new Padding(0, 14, 0, 0), BackColor = Background };
+        for (int i = 0; i < 4; i++) actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
         StyleButton(startButton, Purple, Color.White); StyleButton(stopButton, Color.FromArgb(63, 37, 50), Color.FromArgb(255, 149, 170));
+        StyleButton(pauseButton, Panel, Color.White); StyleButton(resumeButton, Panel, Color.White);
         startButton.Click += async (_, _) => await StartMouseAsync(); stopButton.Click += (_, _) => StopRun();
-        actions.Controls.Add(startButton, 0, 0); actions.Controls.Add(stopButton, 1, 0); root.Controls.Add(actions, 0, 6);
+        pauseButton.Click += (_, _) => PauseRun(); resumeButton.Click += (_, _) => ResumeRun();
+        actions.Controls.Add(startButton, 0, 0); actions.Controls.Add(pauseButton, 1, 0); actions.Controls.Add(resumeButton, 2, 0); actions.Controls.Add(stopButton, 3, 0); root.Controls.Add(actions, 0, 6);
     }
 
     private void BuildKeyboardPage()
@@ -220,10 +230,13 @@ internal sealed class MainForm : Form
         var footer = new Panel { Dock = DockStyle.Fill, BackColor = Background };
         keyStatus.AutoSize = true; keyStatus.Location = new Point(2, 5); keyStatus.Font = new Font(Font, FontStyle.Bold); keyStatus.ForeColor = Color.FromArgb(110, 215, 159);
         keyCounter.AutoSize = true; keyCounter.Location = new Point(2, 30); keyCounter.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        StyleButton(keyStartButton, Purple, Color.White); keyStartButton.Dock = DockStyle.None; keyStartButton.Size = new Size(148, 42); keyStartButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyStartButton.Location = new Point(Math.Max(0, Width - 230), 5);
-        StyleButton(keyStopButton, Color.FromArgb(63, 37, 50), Color.FromArgb(255, 149, 170)); keyStopButton.Dock = DockStyle.None; keyStopButton.Size = new Size(148, 42); keyStopButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyStopButton.Location = new Point(Math.Max(0, Width - 230), 50);
+        StyleButton(keyStartButton, Purple, Color.White); keyStartButton.Dock = DockStyle.None; keyStartButton.Size = new Size(138, 42); keyStartButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyStartButton.Location = new Point(Math.Max(0, Width - 450), 5);
+        StyleButton(keyStopButton, Color.FromArgb(63, 37, 50), Color.FromArgb(255, 149, 170)); keyStopButton.Dock = DockStyle.None; keyStopButton.Size = new Size(138, 42); keyStopButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyStopButton.Location = new Point(Math.Max(0, Width - 150), 50);
+        StyleButton(keyPauseButton, Panel, Color.White); keyPauseButton.Dock = DockStyle.None; keyPauseButton.Size = new Size(138, 42); keyPauseButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyPauseButton.Location = new Point(Math.Max(0, Width - 300), 5);
+        StyleButton(keyResumeButton, Panel, Color.White); keyResumeButton.Dock = DockStyle.None; keyResumeButton.Size = new Size(138, 42); keyResumeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; keyResumeButton.Location = new Point(Math.Max(0, Width - 300), 50);
+        keyPauseButton.Click += (_, _) => PauseRun(); keyResumeButton.Click += (_, _) => ResumeRun();
         keyStartButton.Click += async (_, _) => await StartKeyboardAsync(); keyStopButton.Click += (_, _) => StopRun();
-        footer.Controls.AddRange([keyStatus, keyCounter, keyStartButton, keyStopButton]); grid.Controls.Add(footer, 0, 8);
+        footer.Controls.AddRange([keyStatus, keyCounter, keyStartButton, keyPauseButton, keyResumeButton, keyStopButton]); grid.Controls.Add(footer, 0, 8);
     }
 
     private Panel MakeKeyboardCard() => new() { Dock = DockStyle.Fill, BackColor = Panel, Padding = new Padding(12, 14, 12, 10), Margin = new Padding(0, 0, 0, 6) };
@@ -250,6 +263,36 @@ internal sealed class MainForm : Form
         ]);
         keyBox.Items.AddRange(keys.Cast<object>().ToArray());
         keyBox.SelectedIndex = 0;
+    }
+
+    private void LoadPreferences()
+    {
+        var p = AppPreferences.Load(); if (p is null || p.Version != 1) return;
+        actionBox.SelectedIndex = Math.Clamp(p.MouseAction, 0, Math.Max(0, actionBox.Items.Count - 1));
+        intervalInput.Value = Math.Clamp(p.MouseInterval, intervalInput.Minimum, intervalInput.Maximum);
+        unitBox.SelectedIndex = Math.Clamp(p.MouseUnit, 0, Math.Max(0, unitBox.Items.Count - 1));
+        countInput.Value = Math.Clamp(p.MouseCount, countInput.Minimum, countInput.Maximum); continuous.Checked = p.MouseContinuous;
+        keyModeBox.SelectedIndex = Math.Clamp(p.KeyMode, 0, Math.Max(0, keyModeBox.Items.Count - 1));
+        keyIntervalInput.Value = Math.Clamp(p.KeyInterval, keyIntervalInput.Minimum, keyIntervalInput.Maximum);
+        keyDurationInput.Value = Math.Clamp(p.KeyDuration, keyDurationInput.Minimum, keyDurationInput.Maximum);
+        keyCountInput.Value = Math.Clamp(p.KeyCount, keyCountInput.Minimum, keyCountInput.Maximum); keyContinuous.Checked = p.KeyContinuous;
+        var key = keyBox.Items.Cast<KeyChoice>().FirstOrDefault(k => (int)k.Key == p.KeyCode); if (key is not null) keyBox.SelectedItem = key;
+        keySequence.Items.Clear(); foreach (int code in p.KeySequence.Take(256)) { var item = keyBox.Items.Cast<KeyChoice>().FirstOrDefault(k => (int)k.Key == code); if (item is not null) keySequence.Items.Add(item); }
+        isArabic = p.Arabic; ApplyLanguage();
+    }
+
+    private void SavePreferences()
+    {
+        if (Disposing || IsDisposed) return;
+        var p = new AppPreferences
+        {
+            MouseAction = Math.Max(0, actionBox.SelectedIndex), MouseInterval = intervalInput.Value, MouseUnit = Math.Max(0, unitBox.SelectedIndex),
+            MouseCount = countInput.Value, MouseContinuous = continuous.Checked, KeyMode = Math.Max(0, keyModeBox.SelectedIndex),
+            KeyCode = (int)((keyBox.SelectedItem as KeyChoice)?.Key ?? Keys.None), KeyInterval = keyIntervalInput.Value,
+            KeyDuration = keyDurationInput.Value, KeyCount = keyCountInput.Value,
+            KeyContinuous = keyContinuous.Checked, KeySequence = keySequence.Items.Cast<KeyChoice>().Select(k => (int)k.Key).Take(256).ToList(), Arabic = isArabic
+        };
+        try { p.Save(); } catch (IOException) { }
     }
 
     private void MoveSequenceItem(int direction)
@@ -300,8 +343,10 @@ internal sealed class MainForm : Form
         keyContinuous.Text = isArabic ? "  تكرار مستمر" : "  Repeat continuously";
         keyStartButton.Text = isArabic ? "▶   ابدأ لوحة المفاتيح" : "▶   START KEYS";
         keyStopButton.Text = isArabic ? "■   إيقاف طارئ" : "■   EMERGENCY STOP";
+        pauseButton.Text = keyPauseButton.Text = isArabic ? "Ⅱ   إيقاف مؤقت" : "Ⅱ   PAUSE";
+        resumeButton.Text = keyResumeButton.Text = isArabic ? "▶   استئناف" : "▶   RESUME";
         keyCountInput.Enabled = !keyContinuous.Checked;
-        UpdateKeyStatus();
+        UpdateKeyStatus(); SetRunControlState();
     }
 
     private Control Find(string name) => Controls.Find(name, true).First();
@@ -316,6 +361,7 @@ internal sealed class MainForm : Form
         {
             for (long i = 0; i < target && !token.IsCancellationRequested; i++)
             {
+                await WaitIfPausedAsync(token);
                 MouseInput.Execute(action);
                 UpdateProgress(i + 1);
                 if (i + 1 < target) await Task.Delay(delayMs, token);
@@ -357,6 +403,7 @@ internal sealed class MainForm : Form
                     foreach (var item in sequence)
                     {
                         token.ThrowIfCancellationRequested();
+                        await WaitIfPausedAsync(token);
                         await PressKeyAsync(item.Key, holdDuration, token);
                         UpdateProgress(++done);
                         await Task.Delay(interval, token);
@@ -366,6 +413,7 @@ internal sealed class MainForm : Form
             }
             while (done < target && !token.IsCancellationRequested)
             {
+                await WaitIfPausedAsync(token);
                 await PressKeyAsync(key, holdDuration, token);
                 UpdateProgress(++done);
                 if (done < target) await Task.Delay(interval, token);
@@ -400,6 +448,8 @@ internal sealed class MainForm : Form
     {
         if (IsRunning || isClosing) return;
         runActive = true;
+        runPaused = false;
+        pauseSource = null;
         runCts = new CancellationTokenSource();
         var token = runCts.Token;
         completed = 0;
@@ -419,6 +469,7 @@ internal sealed class MainForm : Form
         finally
         {
             KeyboardInput.ReleaseAll();
+            runPaused = false; pauseSource?.TrySetResult(); pauseSource = null;
             runCts?.Dispose(); runCts = null; runTask = null; runActive = false;
             SetRunning(false);
         }
@@ -427,19 +478,50 @@ internal sealed class MainForm : Form
     private void StopRun()
     {
         runCts?.Cancel();
+        ResumeRun();
         KeyboardInput.ReleaseAll();
         AdvancedTools.StopAll();
+    }
+
+    private async Task WaitIfPausedAsync(CancellationToken token)
+    {
+        if (!runPaused || pauseSource is null) return;
+        await pauseSource.Task.WaitAsync(token);
+    }
+
+    private void PauseRun()
+    {
+        if (!IsRunning || runPaused) return;
+        runPaused = true;
+        pauseSource = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        UpdateStatus(); UpdateKeyStatus(); SetRunControlState();
+    }
+
+    private void ResumeRun()
+    {
+        if (!runPaused) return;
+        runPaused = false;
+        pauseSource?.TrySetResult(); pauseSource = null;
+        UpdateStatus(); UpdateKeyStatus(); SetRunControlState();
     }
 
     private void SetRunning(bool active)
     {
         if (isClosing || IsDisposed || Disposing) return;
         if (InvokeRequired) { BeginInvoke(() => SetRunning(active)); return; }
-        startButton.Enabled = !active; stopButton.Enabled = active;
-        keyStartButton.Enabled = !active; keyStopButton.Enabled = active;
+        SetRunControlState();
         status.ForeColor = active ? Color.FromArgb(255, 193, 92) : Color.FromArgb(110, 215, 159);
         keyStatus.ForeColor = status.ForeColor;
         UpdateStatus(); UpdateKeyStatus();
+    }
+
+    private void SetRunControlState()
+    {
+        bool active = IsRunning;
+        startButton.Enabled = keyStartButton.Enabled = !active;
+        stopButton.Enabled = keyStopButton.Enabled = active;
+        pauseButton.Enabled = keyPauseButton.Enabled = active && !runPaused;
+        resumeButton.Enabled = keyResumeButton.Enabled = active && runPaused;
     }
 
     private void UpdateProgress(long count)
@@ -461,13 +543,13 @@ internal sealed class MainForm : Form
     private void UpdateStatus()
     {
         bool active = IsRunning;
-        status.Text = active ? (isArabic ? "●  يعمل" : "●  RUNNING") : (isArabic ? "●  متوقف" : "●  STOPPED");
+        status.Text = runPaused ? (isArabic ? "Ⅱ  متوقف مؤقتًا" : "Ⅱ  PAUSED") : active ? (isArabic ? "●  يعمل" : "●  RUNNING") : (isArabic ? "●  متوقف" : "●  STOPPED");
     }
 
     private void UpdateKeyStatus()
     {
         bool active = IsRunning;
-        keyStatus.Text = active ? (isArabic ? "●  يعمل" : "●  RUNNING") : (isArabic ? "●  متوقف" : "●  STOPPED");
+        keyStatus.Text = runPaused ? (isArabic ? "Ⅱ  متوقف مؤقتًا" : "Ⅱ  PAUSED") : active ? (isArabic ? "●  يعمل" : "●  RUNNING") : (isArabic ? "●  متوقف" : "●  STOPPED");
     }
 
     private void BuildAdvancedEntryPage(TabPage page, string arabicTitle, string englishTitle, string arabicHint, Action open)
