@@ -5,3 +5,7 @@ artifacts/
 Thumbs.db
 
 dist/
+**/node_modules/
+.env
+.env.*
+!.env.example

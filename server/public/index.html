@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11101a">
+  <title>BRQ · لوحة الإدارة</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="BRQ home"><span class="brand-mark">B</span><span>BRQ<span class="brand-muted"> / ADMIN</span></span></a>
+      <div class="top-actions"><span class="secure"><i></i><span data-i18n="secure">جلسة آمنة</span></span><button class="btn btn-quiet" id="langToggle" type="button" aria-label="Switch language">EN</button><button class="btn btn-quiet hidden" id="logoutBtn" type="button" data-i18n="logout">تسجيل الخروج</button></div>
+    </header>
+
+    <main>
+      <section id="signedOut" class="welcome card hidden">
+        <div class="eyebrow"><span class="pulse"></span><span data-i18n="adminConsole">BRQ · مركز الإدارة</span></div>
+        <div class="welcome-copy"><div><h1 data-i18n="welcomeTitle">إدارة التراخيص،<br>بوضوح وأمان.</h1><p data-i18n="welcomeText">سجّل الدخول باستخدام حساب الإدارة المصرّح به للوصول إلى لوحة BRQ.</p></div><div class="orb" aria-hidden="true"><span>BRQ</span></div></div>
+        <a class="btn btn-primary login-link" href="/api/auth/login"><span data-i18n="login">المتابعة إلى تسجيل الدخول</span><span aria-hidden="true">↗</span></a>
+        <p class="footnote" data-i18n="loginNote">سيتم نقلك إلى موفر تسجيل الدخول المعتمد. لا تدخل بياناتك إلا على صفحة تسجيل الدخول الرسمية.</p>
+      </section>
+
+      <section id="dashboard" class="hidden">
+        <div class="page-heading"><div><div class="eyebrow"><span class="pulse"></span><span data-i18n="adminConsole">BRQ · مركز الإدارة</span></div><h1 data-i18n="dashboardTitle">لوحة الإدارة</h1><p class="subheading" id="greeting" data-i18n="dashboardSub">نظرة عامة على التراخيص وحالة النظام.</p></div><span class="session-chip"><i></i><span data-i18n="connected">متصل</span></span></div>
+        <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+
+        <section class="section-block"><div class="section-title"><div><span class="section-kicker" data-i18n="overviewKicker">نظرة عامة</span><h2 data-i18n="overviewTitle">مؤشرات النظام</h2></div><button class="btn btn-quiet" id="refreshBtn" type="button"><span aria-hidden="true">↻</span> <span data-i18n="refresh">تحديث</span></button></div>
+          <div class="stats-grid" id="stats"><article class="stat-card"><div class="stat-label"><span data-i18n="statTotal">إجمالي التراخيص</span><span class="stat-icon">▤</span></div><strong id="statTotal">—</strong><small data-i18n="loading">جارٍ تحميل البيانات</small></article><article class="stat-card"><div class="stat-label"><span data-i18n="statActive">نشطة</span><span class="stat-icon">◉</span></div><strong id="statActive">—</strong><small data-i18n="licenseCount">ترخيص</small></article><article class="stat-card"><div class="stat-label"><span data-i18n="statDisabled">معطّلة</span><span class="stat-icon">⊘</span></div><strong id="statDisabled">—</strong><small data-i18n="licenseCount">ترخيص</small></article><article class="stat-card"><div class="stat-label"><span data-i18n="statUnassigned">غير مرتبطة</span><span class="stat-icon">⌁</span></div><strong id="statUnassigned">—</strong><small data-i18n="licenseCount">ترخيص</small></article></div>
+          <div id="overviewError" class="inline-error hidden" role="alert"></div>
+        </section>
+
+        <div class="content-grid">
+          <section class="panel"><div class="section-title"><div><span class="section-kicker" data-i18n="createKicker">إصدار</span><h2 data-i18n="createTitle">إنشاء دفعة تراخيص</h2></div><span class="panel-icon">＋</span></div><p class="panel-copy" data-i18n="createText">أنشئ مجموعة جديدة من رموز التفعيل للاستخدام مرة واحدة.</p>
+            <form id="batchForm"><label for="batchCount" data-i18n="countLabel">عدد التراخيص</label><div class="input-row"><input id="batchCount" name="count" type="number" min="1" max="500" value="10" required inputmode="numeric"><button class="btn btn-primary" id="createBtn" type="submit"><span data-i18n="generate">إنشاء الدفعة</span><span aria-hidden="true">→</span></button></div><small class="field-hint" data-i18n="countHint">من 1 إلى 500 ترخيصًا في الدفعة.</small></form>
+            <div class="warning"><span class="warning-icon">!</span><p data-i18n="oneTimeWarning">تظهر الرموز مرة واحدة فقط. تُحفظ في ذاكرة هذه الصفحة مؤقتًا ويبدأ تنزيل CSV محليًا فور الإنشاء. انسخها واحفظها بأمان؛ لن نعرض سجلًا للرموز السابقة.</p></div>
+            <div id="batchResult" class="batch-result hidden"><div class="result-head"><strong data-i18n="batchReady">الدفعة جاهزة</strong><button id="clearBatchBtn" type="button" class="text-btn" data-i18n="clear">مسح الرموز</button></div><p class="field-hint" data-i18n="batchMemory">الرموز موجودة في ذاكرة الصفحة فقط.</p><div id="codeList" class="code-list" dir="ltr"></div><button id="downloadBatchBtn" class="btn btn-outline" type="button"><span aria-hidden="true">↓</span> <span data-i18n="downloadAgain">تنزيل CSV مجددًا</span></button></div>
+          </section>
+          <section class="panel"><div class="section-title"><div><span class="section-kicker" data-i18n="exportKicker">تصدير</span><h2 data-i18n="exportTitle">ملف التراخيص</h2></div><span class="panel-icon">↓</span></div><p class="panel-copy" data-i18n="exportText">نزّل ملف CSV المتاح من الخادم.</p><a class="btn btn-outline full-btn" href="/admin/api/licenses.csv" id="csvLink"><span data-i18n="downloadCsv">تنزيل CSV الحالي</span><span aria-hidden="true">↗</span></a><p class="field-hint" data-i18n="exportHint">يُطلب الملف مباشرةً من الخادم باستخدام جلسة الدخول.</p></section>
+        </div>
+
+        <section class="section-block licenses-section"><div class="section-title"><div><span class="section-kicker" data-i18n="licensesKicker">إدارة</span><h2 data-i18n="licensesTitle">التراخيص</h2></div><span id="licenseCount" class="count-badge">—</span></div><div class="table-wrap"><table><thead><tr><th data-i18n="colId">المعرّف</th><th data-i18n="colStatus">الحالة</th><th data-i18n="colDevice">الجهاز</th><th data-i18n="colActions">الإجراءات</th></tr></thead><tbody id="licenseRows"><tr><td colspan="4" class="empty-cell" data-i18n="loading">جارٍ تحميل البيانات</td></tr></tbody></table></div><div id="licensesError" class="inline-error hidden" role="alert"></div><p class="field-hint table-note" data-i18n="noCodesNote">لا تعرض هذه القائمة رموز التفعيل أو سجلًا تاريخيًا لها.</p></section>
+      </section>
+    </main>
+    <footer><span>BRQ <span class="brand-muted">ADMIN</span></span><span data-i18n="footer">لوحة إدارة خاصة · لا تشارك رابط هذه الصفحة</span></footer>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
