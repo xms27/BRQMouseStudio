@@ -8,6 +8,7 @@ internal sealed class AppPreferences
     public int MouseAction { get; set; }
     public decimal MouseInterval { get; set; }
     public int MouseUnit { get; set; }
+    public int MouseBatchSize { get; set; } = 100;
     public decimal MouseCount { get; set; }
     public bool MouseContinuous { get; set; }
     public int KeyMode { get; set; }

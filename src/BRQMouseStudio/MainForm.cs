@@ -19,6 +19,7 @@ internal sealed class MainForm : Form
     private readonly TabPage macroPage = new();
     private readonly ComboBox actionBox = new();
     private readonly NumericUpDown intervalInput = new();
+    private readonly NumericUpDown batchSizeInput = new();
     private readonly ComboBox unitBox = new();
     private readonly NumericUpDown countInput = new();
     private readonly CheckBox continuous = new();
@@ -138,7 +139,7 @@ internal sealed class MainForm : Form
 
         var header = new Panel { Dock = DockStyle.Fill, BackColor = Background };
         var brand = MakeLabel("BRQ", 22, Purple, true); brand.Location = new Point(0, 5); brand.AutoSize = true;
-        var subtitle = MakeLabel("MOUSE STUDIO  /  0.2.0", 9, Color.Silver, true); subtitle.Location = new Point(68, 19); subtitle.AutoSize = true;
+        var subtitle = MakeLabel("MOUSE STUDIO  /  0.4.0", 9, Color.Silver, true); subtitle.Location = new Point(68, 19); subtitle.AutoSize = true;
         languageButton.Text = "EN"; StyleButton(languageButton, Panel, Color.White); languageButton.Size = new Size(58, 34); languageButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; languageButton.Location = new Point(Width - 154, 6);
         languageButton.Click += (_, _) => { isArabic = !isArabic; ApplyLanguage(); };
         header.Controls.AddRange([brand, subtitle, languageButton]); root.Controls.Add(header, 0, 0);
@@ -153,15 +154,18 @@ internal sealed class MainForm : Form
 
         var intervalPanel = MakeCard(root, 3, out var intervalTitle); intervalTitle.Name = "intervalTitle";
         var intervalRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 37, BackColor = Panel, WrapContents = false };
-        intervalInput.Minimum = 10; intervalInput.Maximum = 86400000; intervalInput.Value = 100; intervalInput.Width = 150; StyleInput(intervalInput);
+        intervalInput.Minimum = 10; intervalInput.Maximum = 86400000; intervalInput.Value = 10; intervalInput.Width = 150; StyleInput(intervalInput);
         unitBox.Items.AddRange(["Milliseconds", "Seconds"]); unitBox.SelectedIndex = 0; unitBox.DropDownStyle = ComboBoxStyle.DropDownList; unitBox.Width = 180; StyleInput(unitBox);
         intervalRow.Controls.Add(intervalInput); intervalRow.Controls.Add(unitBox); intervalPanel.Controls.Add(intervalRow);
 
         var countPanel = MakeCard(root, 4, out var countTitle); countTitle.Name = "countTitle";
-        countInput.Minimum = 1; countInput.Maximum = 1000000000; countInput.Value = 50; countInput.Width = 150; StyleInput(countInput);
+        countInput.Minimum = 1; countInput.Maximum = 1000000000; countInput.Value = 50; countInput.Width = 115; StyleInput(countInput);
+        var totalCountLabel = MakeLabel("", 9, Color.FromArgb(177, 166, 193), true); totalCountLabel.Name = "totalCountLabel"; totalCountLabel.AutoSize = true; totalCountLabel.Margin = new Padding(3, 9, 3, 0);
+        var batchSizeLabel = MakeLabel("", 9, Color.FromArgb(177, 166, 193), true); batchSizeLabel.Name = "batchSizeLabel"; batchSizeLabel.AutoSize = true; batchSizeLabel.Margin = new Padding(8, 9, 3, 0);
+        batchSizeInput.Minimum = 1; batchSizeInput.Maximum = 100; batchSizeInput.Value = 100; batchSizeInput.Width = 72; StyleInput(batchSizeInput);
         continuous.ForeColor = Color.WhiteSmoke; continuous.BackColor = Panel; continuous.AutoSize = true; continuous.CheckedChanged += (_, _) => countInput.Enabled = !continuous.Checked;
         var countRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 35, WrapContents = false, BackColor = Panel };
-        countRow.Controls.Add(countInput); countRow.Controls.Add(continuous); countPanel.Controls.Add(countRow);
+        countRow.Controls.Add(totalCountLabel); countRow.Controls.Add(countInput); countRow.Controls.Add(batchSizeLabel); countRow.Controls.Add(batchSizeInput); countRow.Controls.Add(continuous); countPanel.Controls.Add(countRow);
 
         var livePanel = new Panel { Dock = DockStyle.Fill, BackColor = Panel, Padding = new Padding(15, 12, 15, 8) };
         status.AutoSize = true; status.Location = new Point(14, 12); status.Font = new Font(Font, FontStyle.Bold); status.ForeColor = Color.FromArgb(110, 215, 159);
@@ -280,6 +284,7 @@ internal sealed class MainForm : Form
         actionBox.SelectedIndex = Math.Clamp(p.MouseAction, 0, Math.Max(0, actionBox.Items.Count - 1));
         intervalInput.Value = Math.Clamp(p.MouseInterval, intervalInput.Minimum, intervalInput.Maximum);
         unitBox.SelectedIndex = Math.Clamp(p.MouseUnit, 0, Math.Max(0, unitBox.Items.Count - 1));
+        batchSizeInput.Value = Math.Clamp(p.MouseBatchSize, batchSizeInput.Minimum, batchSizeInput.Maximum);
         countInput.Value = Math.Clamp(p.MouseCount, countInput.Minimum, countInput.Maximum); continuous.Checked = p.MouseContinuous;
         keyModeBox.SelectedIndex = Math.Clamp(p.KeyMode, 0, Math.Max(0, keyModeBox.Items.Count - 1));
         keyIntervalInput.Value = Math.Clamp(p.KeyInterval, keyIntervalInput.Minimum, keyIntervalInput.Maximum);
@@ -296,7 +301,7 @@ internal sealed class MainForm : Form
         var p = new AppPreferences
         {
             MouseAction = Math.Max(0, actionBox.SelectedIndex), MouseInterval = intervalInput.Value, MouseUnit = Math.Max(0, unitBox.SelectedIndex),
-            MouseCount = countInput.Value, MouseContinuous = continuous.Checked, KeyMode = Math.Max(0, keyModeBox.SelectedIndex),
+            MouseCount = countInput.Value, MouseBatchSize = (int)batchSizeInput.Value, MouseContinuous = continuous.Checked, KeyMode = Math.Max(0, keyModeBox.SelectedIndex),
             KeyCode = (int)((keyBox.SelectedItem as KeyChoice)?.Key ?? Keys.None), KeyInterval = keyIntervalInput.Value,
             KeyDuration = keyDurationInput.Value, KeyCount = keyCountInput.Value,
             KeyContinuous = keyContinuous.Checked, KeySequence = keySequence.Items.Cast<KeyChoice>().Select(k => (int)k.Key).Take(256).ToList(), Arabic = isArabic
@@ -323,13 +328,15 @@ internal sealed class MainForm : Form
         macroPage.Text = isArabic ? "تسجيل الماكرو" : "Macro Recorder";
         languageButton.Text = isArabic ? "EN" : "عربي";
         Find("title").Text = isArabic ? "إعداد تكرار الماوس" : "Mouse repeat settings";
-        Find("hint").Text = isArabic ? "محلي وواضح. لا يبدأ أي إجراء قبل ضغط ابدأ." : "Runs locally. Nothing starts until you press Start.";
+        Find("hint").Text = isArabic ? "تنبيه: الدفعات الكبيرة قد تُجهد التطبيق المستهدف؛ الإيقاف بعد الدفعة بـ F6 أو الزر." : "Large bursts may strain the target app; F6 or Stop halts after the current burst.";
         Find("actionTitle").Text = isArabic ? "إجراء الماوس" : "MOUSE ACTION";
         Find("intervalTitle").Text = isArabic ? "الفاصل بين العمليات" : "INTERVAL BETWEEN ACTIONS";
-        Find("countTitle").Text = isArabic ? "عدد التكرارات" : "REPEAT COUNT";
+        Find("countTitle").Text = isArabic ? "إعداد التكرار" : "REPEAT SETTINGS";
+        Find("totalCountLabel").Text = isArabic ? "الإجمالي" : "total";
+        Find("batchSizeLabel").Text = isArabic ? "لكل دفعة" : "per burst";
         continuous.Text = isArabic ? "  مستمر حتى الإيقاف" : "  Continue until stopped";
         startButton.Text = isArabic ? "▶   ابدأ" : "▶   START";
-        stopButton.Text = isArabic ? "■   إيقاف فوري" : "■   STOP NOW";
+        stopButton.Text = isArabic ? "■   إيقاف" : "■   STOP";
         hotkeyLabel.Text = isArabic ? "اختصار عام  ·  F6" : "Global hotkey  ·  F6";
         UpdateStatus(); UpdateCounter(completed);
         unitBox.Items[0] = isArabic ? "مللي ثانية" : "Milliseconds";
@@ -365,16 +372,20 @@ internal sealed class MainForm : Form
         if (IsRunning) return;
         if (!TryGetMouseDelay(out int delayMs)) return;
         var action = (MouseAction)actionBox.SelectedIndex;
+        int batchSize = (int)batchSizeInput.Value;
         long target = continuous.Checked ? long.MaxValue : (long)countInput.Value;
-        activeTarget = target; estimatedStepMs = delayMs;
+        activeTarget = target; estimatedStepMs = Math.Max(1, (delayMs + batchSize - 1) / batchSize);
         await RunExclusiveAsync(async token =>
         {
-            for (long i = 0; i < target && !token.IsCancellationRequested; i++)
+            long done = 0;
+            while (done < target && !token.IsCancellationRequested)
             {
                 await WaitIfPausedAsync(token);
-                MouseInput.Execute(action);
-                UpdateProgress(i + 1);
-                if (i + 1 < target) await Task.Delay(delayMs, token);
+                int currentBatch = (int)Math.Min(batchSize, target - done);
+                MouseInput.ExecuteBatch(action, currentBatch);
+                done += currentBatch;
+                UpdateProgress(done);
+                if (done < target) await Task.Delay(delayMs, token);
             }
         });
     }

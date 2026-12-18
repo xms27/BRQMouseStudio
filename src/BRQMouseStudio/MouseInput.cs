@@ -12,6 +12,7 @@ internal static class MouseInput
     private const uint MiddleDown = 0x0020, MiddleUp = 0x0040;
     private const uint Wheel = 0x0800;
     private const int WheelDelta = 120;
+    private const int MaxBatchSize = 100;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct INPUT { public uint type; public MOUSEINPUT data; }
@@ -26,14 +27,23 @@ internal static class MouseInput
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint count, INPUT[] inputs, int size);
 
-    public static void Execute(MouseAction action)
+    public static void Execute(MouseAction action) => ExecuteBatch(action, 1);
+
+    public static void ExecuteBatch(MouseAction action, int operations)
     {
+        if (operations is < 1 or > MaxBatchSize)
+            throw new ArgumentOutOfRangeException(nameof(operations), $"Batch size must be between 1 and {MaxBatchSize}.");
+
         if (action is MouseAction.ScrollUp or MouseAction.ScrollDown)
         {
             uint delta = action == MouseAction.ScrollUp ? WheelDelta : unchecked((uint)-WheelDelta);
-            Send(new INPUT { type = InputMouse, data = new MOUSEINPUT { mouseData = delta, dwFlags = Wheel } });
+            var wheelInputs = new INPUT[operations];
+            for (int i = 0; i < wheelInputs.Length; i++)
+                wheelInputs[i] = new INPUT { type = InputMouse, data = new MOUSEINPUT { mouseData = delta, dwFlags = Wheel } };
+            Send(wheelInputs, null);
             return;
         }
+
         (uint down, uint up) = action switch
         {
             MouseAction.Left => (LeftDown, LeftUp),
@@ -41,13 +51,23 @@ internal static class MouseInput
             MouseAction.Middle => (MiddleDown, MiddleUp),
             _ => throw new ArgumentOutOfRangeException(nameof(action))
         };
-        Send(new INPUT { type = InputMouse, data = new MOUSEINPUT { dwFlags = down } });
-        Send(new INPUT { type = InputMouse, data = new MOUSEINPUT { dwFlags = up } });
+
+        var clickInputs = new INPUT[operations * 2];
+        for (int i = 0; i < operations; i++)
+        {
+            clickInputs[i * 2] = new INPUT { type = InputMouse, data = new MOUSEINPUT { dwFlags = down } };
+            clickInputs[i * 2 + 1] = new INPUT { type = InputMouse, data = new MOUSEINPUT { dwFlags = up } };
+        }
+        Send(clickInputs, up);
     }
 
-    private static void Send(INPUT input)
+    private static void Send(INPUT[] inputs, uint? releaseFlag)
     {
-        if (SendInput(1, [input], Marshal.SizeOf<INPUT>()) != 1)
-            throw new InvalidOperationException($"Windows rejected the mouse input (Win32 error {Marshal.GetLastWin32Error()}). The active application may block injected input.");
+        if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) == inputs.Length) return;
+
+        int error = Marshal.GetLastWin32Error();
+        if (releaseFlag is uint flag)
+            _ = SendInput(1, [new INPUT { type = InputMouse, data = new MOUSEINPUT { dwFlags = flag } }], Marshal.SizeOf<INPUT>());
+        throw new InvalidOperationException($"Windows rejected some mouse input events (Win32 error {error}). The active application may block injected input.");
     }
 }
