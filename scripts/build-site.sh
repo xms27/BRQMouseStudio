@@ -1,7 +1,12 @@
 #!/usr/bin/env sh
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-python3 "$ROOT/scripts/validate-site.py"
+test -s "$ROOT/index.html"
+test -s "$ROOT/styles.css"
+test -s "$ROOT/app.js"
+grep -Fq 'Screen Monitor / OCR' "$ROOT/index.html"
+grep -Fq 'Smart Macros' "$ROOT/index.html"
+grep -Eiq 'not a screenshot|ليس لقطة شاشة' "$ROOT/index.html"
 DIST="$ROOT/dist"
 rm -rf "$DIST"
 mkdir -p "$DIST"
