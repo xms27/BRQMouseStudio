@@ -1,5 +1,5 @@
 #define MyAppName "BRQ Mouse Studio"
-#define MyAppVersion "0.4.0"
+#define MyAppVersion "0.5.0"
 #define MyAppPublisher "BRQ Mouse Studio"
 #define MyAppExeName "BRQMouseStudio.exe"
 
@@ -12,7 +12,7 @@ DefaultDirName={autopf}\BRQ Mouse Studio
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\artifacts\installer
-OutputBaseFilename=BRQMouseStudio-Setup-0.4.0-win-x64
+OutputBaseFilename=BRQMouseStudio-Setup-0.5.0-win-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

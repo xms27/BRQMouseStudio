@@ -1,22 +1,121 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09070e"><meta name="description" content="BRQ Mouse Studio — أداة Windows محلية للتحكم بالماوس ولوحة المفاتيح ونقاط الشاشة والماكرو، بإعدادات واضحة وإيقاف بعد الدفعة الحالية.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09080d">
+  <meta name="description" content="BRQ Mouse Studio — أداة Windows محلية للتحكم بالماوس ولوحة المفاتيح ونقاط الشاشة وتسجيل الماكرو بإذن واضح وإيقاف مباشر.">
+  <meta property="og:title" content="BRQ Mouse Studio">
+  <meta property="og:description" content="تحكم واضح. نقرة بنقرة.">
   <title>BRQ Mouse Studio — تحكم واضح، نقرة بنقرة</title>
-  <link rel="icon" type="image/png" href="/assets/brq-wordmark.png"><link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/png" href="/assets/brq-wordmark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
   <script defer src="/app.js"></script>
 </head>
 <body>
-<header class="topbar"><a href="#home" class="brand" aria-label="BRQ Mouse Studio"><img src="/assets/brq-wordmark.png" alt="BRQ STORE"><span>BRQ <b>MOUSE STUDIO</b></span></a><nav><a href="#features" data-i18n="navFeatures">المزايا</a><a href="#download" data-i18n="navDownload">التنزيل</a><a href="#releases" data-i18n="navReleases">الإصدارات</a><a href="#pricing" data-i18n="navPricing">الأسعار</a><a href="#support" data-i18n="navSupport">الدعم</a></nav><button id="language" class="lang">EN</button></header>
-<main id="home">
-<section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i><span data-i18n="beta">ترخيص مدفوع يُباع يدويًا · Windows 10 و11</span></div><h1 data-i18n="heroTitle">تحكم واضح،<br><em>نقرة بنقرة.</em></h1><p data-i18n="heroText">أداة Windows مستقلة لتكرار عمليات الماوس ضمن إعدادات تختارها أنت. تشغيل ظاهر، عدّاد مباشر، وإيقاف بعد الدفعة الحالية بيدك.</p><div class="hero-actions"><a href="#download" class="button primary"><span data-i18n="downloadCta">تحميل البرنامج</span><span>↙</span></a><a href="#features" class="text-link" data-i18n="explore">تعرّف على المزايا</a></div><div class="proof"><span>● <span data-i18n="local">يعمل محليًا</span></span><span>● <span data-i18n="noAccount">بلا حساب</span></span><span>● <span data-i18n="noTelemetry">بلا جمع بيانات</span></span></div></div>
-<div class="mock-wrap"><div class="glow"></div><div class="app-window"><div class="window-head"><div class="win-dots"><b></b><b></b><b></b></div><div class="window-title">BRQ <span>MOUSE STUDIO</span></div><span class="version">RELEASE&nbsp; 0.4.0</span></div><div class="window-content"><aside class="side"><div class="side-logo">BRQ<span>STUDIO</span></div><div class="side-active">▣ &nbsp; Automation</div><div>◈ &nbsp; Settings</div><div>◉ &nbsp; About</div><div class="side-bottom">v0.4.0 · License activation</div></aside><section class="app-panel"><div class="panel-top"><div><small>CONTROL PANEL</small><h3>Mouse automation</h3></div><div class="status"><i></i> STOPPED</div></div><label>Mouse action</label><div class="select-ui">↖ &nbsp; Left Click <span>⌄</span></div><label>Repeat interval</label><div class="row"><div class="field">10 <small>ms</small></div><div class="field">100 <small>per burst</small></div></div><div class="run-counter"><span>Completed actions</span><b>000</b></div><div class="button-row"><button class="start-demo">▶ &nbsp; START</button><button class="stop-demo">■ &nbsp; STOP</button></div><div class="hotkey-note">⌨ &nbsp; Global shortcut <strong>F6</strong></div></section></div></div><div class="float-chip"><span class="pulse"></span><span><b data-i18n="alwaysVisible">حالة واضحة دائمًا</b><small data-i18n="noHidden">لا تشغيل مخفي</small></span></div></div></section>
-<section class="ticker"><span data-i18n="ticker">خمس عمليات · دفعات حتى 100 · تكرار محدود أو مستمر · إيقاف بعد الدفعة</span></section>
-<section id="features" class="section features"><div class="section-head"><div><div class="eyebrow">01 / <span data-i18n="featuresEyebrow">تحكم من سطح المكتب</span></div><h2 data-i18n="featuresTitle">كل إجراء.<br><em>وكل شيء تحت سيطرتك.</em></h2></div><p data-i18n="featuresIntro">اختر إجراء ماوس واحدًا، اضبط التكرار، وابدأ فقط عندما تكون جاهزًا.</p></div><div class="feature-grid"><article><span class="feature-icon">↖</span><h3 data-i18n="clickTitle">النقرات الثلاث</h3><p data-i18n="clickText">نقرة يسار أو يمين أو ضغط عجلة الماوس، كما لو ضغطتها بنفسك.</p><div class="pills"><b>LEFT</b><b>RIGHT</b><b>MIDDLE</b></div></article><article><span class="feature-icon">⇅</span><h3 data-i18n="scrollTitle">تمرير العجلة</h3><p data-i18n="scrollText">حرّك العجلة للأعلى أو للأسفل عند كل دورة.</p><div class="pills"><b>SCROLL UP</b><b>SCROLL DOWN</b></div></article><article><span class="feature-icon">⏱</span><h3 data-i18n="intervalTitle">الفاصل الذي تحدده</h3><p data-i18n="intervalText">اضبط الفاصل وحجم الدفعة حتى 100 عملية، مع عدد محدود أو تشغيل مستمر.</p><div class="pills"><b>MS</b><b>SECONDS</b><b>COUNT / LOOP</b></div></article><article><span class="feature-icon">■</span><h3 data-i18n="stopTitle">إيقاف واضح</h3><p data-i18n="stopText">تابع الحالة والعداد؛ يوقف Stop أو F6 بعد اكتمال الدفعة الحالية.</p><div class="pills"><b>STOP</b><b>F6</b><b>LIVE COUNT</b></div></article></div></section>
-<section id="download" class="download-section"><div class="download-copy"><div class="eyebrow">02 / <span data-i18n="downloadEyebrow">ابدأ محليًا</span></div><h2 data-i18n="downloadTitle">تفعيل برمز ترخيص.<br><em>لجهاز Windows واحد.</em></h2><p data-i18n="downloadText">نزّل المثبّت مباشرةً لنسخة Windows 10 و11. لا تحتاج إلى فتح صفحة البناء أو تنزيل Artifact وفك ضغطه.</p><div class="download-meta"><span><i></i> Windows 10 / 11</span><span>64-bit · .NET 8</span><span>الإصدار 0.4.0 · Windows x64</span></div><a class="button primary" href="https://github.com/xms27/BRQMouseStudio/releases/download/v0.4.0/BRQMouseStudio-Setup-0.4.0-win-x64.exe"><span data-i18n="sourceZip">تحميل مثبت Windows</span><span>↓</span></a><small class="download-hint" data-i18n="zipHint">تنزيل مباشر لملف التثبيت EXE · Windows 10/11 · 64-bit</small></div><div class="download-card"><div class="card-icon">B<span>R</span>Q</div><div><strong>BRQ Mouse Studio</strong><small>Windows desktop · Local build</small></div><div class="card-badge">v0.4</div><div class="card-rule"></div><div class="card-facts"><span data-i18n="buildFromSource">مثبّت Windows مباشر</span><b>EXE · 64-bit</b></div></div></section>
-<section id="releases" class="section releases"><div class="section-head"><div><div class="eyebrow">03 / <span data-i18n="releaseEyebrow">سجل التطوير</span></div><h2 data-i18n="releaseTitle">الإصدارات<br><em>والتحديثات.</em></h2></div><p data-i18n="releaseIntro">الإصدار 0.4.0 يضيف دفعات ماوس حتى 100 عملية لكل دورة؛ يلزم اختبار المثبّت عمليًا على Windows.</p></div><article class="release-card"><span class="release-tag">PREVIEW</span><div><strong>0.4.0</strong><small>2026 · Windows x64 · pre-release</small></div><p data-i18n="release010">دفعات ماوس قابلة للضبط حتى 100 عملية لكل دورة، مع عدّ العمليات المنفذة وإيقاف بعد الدفعة الجارية.</p><span class="release-state" data-i18n="sourceReady">المثبّت جاهز للتنزيل المباشر · Windows 10/11</span></article></section>
-<section id="pricing" class="pricing"><div><div class="eyebrow">04 / <span data-i18n="pricingEyebrow">خطط مستقبلية</span></div><h2 data-i18n="pricingTitle">شراء يدوي.<br><em>بلا بوابة دفع.</em></h2><p data-i18n="pricingText">لا توجد بوابة دفع. يتم تنسيق الشراء وتسليم كود التفعيل يدويًا عبر حساب TikTok؛ لم يُحدد سعر على الموقع.</p></div><div class="pricing-box"><div class="pricing-lock">◈</div><strong data-i18n="pricingLocked">ترخيص لجهاز واحد</strong><span data-i18n="pricingLocked2">للاستفسار عن الشراء، راسل @f_k2.</span><b>PAYMENTS &nbsp; DISABLED</b></div></section>
-<section id="support" class="support"><div class="eyebrow">05 / <span data-i18n="supportEyebrow">تواصل معنا</span></div><div class="support-row"><div><h2 data-i18n="supportTitle">ملاحظاتك تبني<br><em>النسخة التالية.</em></h2><p data-i18n="supportText">أرسل ملاحظاتك أو بلاغًا عن مشكلة عبر البريد المخصص للمشروع.</p></div><a class="button outline" href="https://www.tiktok.com/@f_k2" target="_blank" rel="noopener noreferrer">TikTok · @f_k2 ↗</a></div></section>
-</main><footer><div class="brand"><span class="footer-mark">BRQ</span><span>BRQ <b>MOUSE STUDIO</b></span></div><span data-i18n="footerLine">برنامج Windows محلي. تشغيلك بقرارك.</span><span>© 2026 BRQ Mouse Studio · <a href="#support" data-i18n="supportLink">الدعم</a></span></footer>
-</body></html>
+  <header class="topbar">
+    <a href="#home" class="brand" aria-label="BRQ Mouse Studio">
+      <img src="/assets/brq-wordmark.png" alt="BRQ">
+      <span>BRQ <b>MOUSE STUDIO</b></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation"><span></span><span></span></button>
+    <nav id="mainNav" aria-label="Main navigation">
+      <a href="#features" data-i18n="navFeatures">المزايا</a>
+      <a href="#screenshots" data-i18n="navScreenshots">لقطات البرنامج</a>
+      <a href="#download" data-i18n="navDownload">التنزيل</a>
+      <a href="#releases" data-i18n="navReleases">التحديثات</a>
+      <a href="#faq" data-i18n="navFaq">الأسئلة</a>
+      <a href="#support" data-i18n="navSupport">الدعم</a>
+    </nav>
+    <div class="top-actions">
+      <button id="language" class="lang" type="button" aria-label="Change language">EN</button>
+      <a href="#download" class="nav-download" data-i18n="navGet">التنزيل</a>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero section-wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i><span data-i18n="heroEyebrow">أداة Windows · تشغيل محلي بإذنك</span></div>
+        <h1 data-i18n="heroTitle">تحكم واضح،<br><em>نقرة بنقرة.</em></h1>
+        <p data-i18n="heroText">BRQ Mouse Studio أداة سطح مكتب لأتمتة الماوس ولوحة المفاتيح، اختيار نقاط الشاشة، وتسجيل الماكرو محليًا. كل تشغيل يبدأ بقرارك وتبقى الحالة ظاهرة.</p>
+        <div class="hero-actions">
+          <a href="#download" class="button primary"><span data-i18n="heroDownload">استكشف التنزيل</span><span aria-hidden="true">↓</span></a>
+          <a href="#features" class="button quiet" data-i18n="heroExplore">اكتشف الأدوات</a>
+        </div>
+        <div class="trust-row"><span><b>01</b><span data-i18n="trustLocal">تطبيق Windows مستقل</span></span><span><b>02</b><span data-i18n="trustConsent">تشغيل صريح وإيقاف واضح</span></span><span><b>03</b><span data-i18n="trustPrivate">لا تُرفع تسجيلاتك</span></span></div>
+      </div>
+      <div class="hero-visual" aria-label="Illustrative interface preview, not a real screenshot">
+        <div class="visual-glow"></div>
+        <div class="concept-label"><span class="label-dot"></span><span data-i18n="conceptLabel">تصوّر بصري للواجهة · ليس لقطة شاشة</span></div>
+        <div class="product-window">
+          <div class="window-top"><div class="window-lights"><i></i><i></i><i></i></div><div class="window-brand">BRQ <span>MOUSE STUDIO</span></div><span class="window-version">0.5.0</span></div>
+          <div class="window-body">
+            <aside class="window-sidebar"><div class="side-brand">B<span>RQ</span><small>STUDIO</small></div><div class="side-active"><i>◈</i><span data-i18n="mockMouse">Mouse Macro</span></div><div><i>⌨</i><span data-i18n="mockKeyboard">Keyboard</span></div><div><i>◎</i><span data-i18n="mockScreen">Screen Points</span></div><div><i>◷</i><span data-i18n="mockRecorder">Recorder</span></div><div class="side-license"><i></i><span data-i18n="mockLicense">License active</span></div></aside>
+            <div class="window-main"><div class="window-heading"><div><small data-i18n="mockPanel">CONTROL PANEL</small><h3 data-i18n="mockTitle">Mouse automation</h3></div><span class="mock-status"><i></i><span data-i18n="mockStopped">STOPPED</span></span></div>
+              <div class="mock-selector"><div class="mock-mouse"><div class="mouse-left"></div><div class="mouse-right"></div><div class="mouse-wheel"></div></div><div class="mock-choices"><span class="selected-choice">← &nbsp; LEFT CLICK</span><span>→ &nbsp; RIGHT CLICK</span><span>⇅ &nbsp; SCROLL</span></div></div>
+              <div class="mock-settings"><div><small data-i18n="mockInterval">INTERVAL</small><b>10 <i>ms</i></b></div><div><small data-i18n="mockBurst">ACTIONS / BURST</small><b>100</b></div><div><small data-i18n="mockCount">COMPLETED</small><b>000</b></div></div>
+              <div class="mock-progress"><i></i></div><div class="mock-buttons"><span data-i18n="mockStart">▶ &nbsp; START</span><span data-i18n="mockStop">■ &nbsp; STOP / F6</span></div>
+            </div>
+          </div>
+          <div class="concept-note" data-i18n="conceptNote">رسم توضيحي للموقع — واجهة البرنامج الفعلية قيد التحقق على Windows.</div>
+        </div>
+        <div class="floating-note"><span class="note-icon">F6</span><span><b data-i18n="f6Title">اختصار الإيقاف</b><small data-i18n="f6Text">يتوقف بعد الدفعة الحالية</small></span></div>
+      </div>
+    </section>
+
+    <section class="ribbon"><div class="ribbon-inner"><span data-i18n="ribbon1">تحكم ظاهر</span><i></i><span data-i18n="ribbon2">ماكرو محلي</span><i></i><span data-i18n="ribbon3">دفعات حتى 100</span><i></i><span data-i18n="ribbon4">مفاتيح ونقاط شاشة</span></div></section>
+
+    <section id="features" class="features section-wrap">
+      <div class="section-heading"><div><div class="eyebrow">01 / <span data-i18n="featuresKicker">الأدوات</span></div><h2 data-i18n="featuresTitle">مصمم للتحكم،<br><em>لا للمفاجآت.</em></h2></div><p data-i18n="featuresIntro">واجهة واحدة تجمع محركات التنفيذ الموجودة، مع حدود واضحة لما هو متاح اليوم وما هو مخطط لاحقًا.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon">⌖</span><span class="feature-state live" data-i18n="stateAvailable">متاح</span></div><h3 data-i18n="featMouse">أتمتة الماوس</h3><p data-i18n="featMouseText">يسار، يمين، الوسط، وتمرير لأعلى أو أسفل. اختر الإجراء بالنقر على أجزاء الماوس المرئي.</p><div class="feature-tags"><span>SendInput</span><span>1–100 / burst</span></div></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon">⌨</span><span class="feature-state live" data-i18n="stateAvailable">متاح</span></div><h3 data-i18n="featKeyboard">أتمتة لوحة المفاتيح</h3><p data-i18n="featKeyboardText">اختر مفتاحًا من لوحة مرئية أو أنشئ تسلسلًا؛ حدّد مدة الضغط والعدد أو التكرار المستمر.</p><div class="feature-tags"><span>Key repeat</span><span>Sequences</span></div></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon">⇵</span><span class="feature-state live" data-i18n="stateAvailable">متاح</span></div><h3 data-i18n="featScroll">تمرير العجلة</h3><p data-i18n="featScrollText">اختر الاتجاه كإجراء مستقل واضبط التكرار والفاصل من إعدادات الماوس.</p><div class="feature-tags"><span>Up</span><span>Down</span></div></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon">▧</span><span class="feature-state live" data-i18n="stateAvailable">متاح</span></div><h3 data-i18n="featPoints">Screen Points</h3><p data-i18n="featPointsText">التقط الشاشة باختيارك وحدد نقاط النقر من المعاينة. يرفض التنفيذ عند تغيّر الشاشات أو الحدود أو DPI.</p><div class="feature-tags"><span>Preview</span><span>DPI guarded</span></div></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon">◷</span><span class="feature-state live" data-i18n="stateAvailable">متاح</span></div><h3 data-i18n="featRecorder">مسجل الماكرو</h3><p data-i18n="featRecorderText">تسجيل مرئي بموافقة وتحذير؛ الأحداث في الذاكرة حتى تطلب حفظها محليًا، مع تحرير واستيراد وتصدير.</p><div class="feature-tags"><span>Local file</span><span>Consent first</span></div></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon">▣</span><span class="feature-state live" data-i18n="stateAvailable">متاح</span></div><h3 data-i18n="featMini">BRQ Mini Mode</h3><p data-i18n="featMiniText">نافذة عائمة قابلة للسحب وتغيير الحجم، لبدء أو إيقاف أتمتة الماوس أو لوحة المفاتيح والعودة إلى الاستوديو.</p><div class="feature-tags"><span>Floating</span><span>Mouse + keyboard</span></div></article>
+        <article class="feature-card"><div class="feature-top"><span class="feature-icon">◈</span><span class="feature-state live" data-i18n="stateAvailable">متاح</span></div><h3 data-i18n="featLicense">حماية الترخيص</h3><p data-i18n="featLicenseText">ترخيص مرتبط بجهاز واحد، مع تخزين محلي مشفر بواسطة DPAPI والتحقق من الخادم.</p><div class="feature-tags"><span>One device</span><span>DPAPI</span></div></article>
+        <article class="feature-card planned"><div class="feature-top"><span class="feature-icon">⌕</span><span class="feature-state roadmap" data-i18n="statePlanned">مخطط — غير متاح</span></div><h3 data-i18n="featMonitor">Screen Monitor / OCR</h3><p data-i18n="featMonitorText">تحليل نصوص الشاشة غير مفعّل في الإصدار الحالي، ولا يُسجل البرنامج صور الشاشة في الخلفية.</p><div class="feature-tags"><span>Roadmap</span><span>Not in build</span></div></article>
+        <article class="feature-card planned"><div class="feature-top"><span class="feature-icon">✧</span><span class="feature-state roadmap" data-i18n="statePlanned">مخطط — غير متاح</span></div><h3 data-i18n="featSmart">Smart Macros</h3><p data-i18n="featSmartText">الأتمتة الشرطية الذكية ليست جزءًا من النسخة المنشورة بعد.</p><div class="feature-tags"><span>Roadmap</span><span>Not in build</span></div></article>
+      </div>
+      <div class="safety-note"><span class="safety-mark">i</span><p data-i18n="safetyNote">الإيقاف العادي وF6 يسريان بعد الدفعة الحالية (حتى 100 إجراء). لا يستخدم البرنامج تشغيلًا مخفيًا، ولا يبدأ مع Windows، ولا يهدف لتجاوز الحماية أو مكافحة الغش.</p></div>
+    </section>
+
+    <section id="screenshots" class="screenshots section-wrap">
+      <div class="section-heading"><div><div class="eyebrow">02 / <span data-i18n="screenshotsKicker">من داخل التطبيق</span></div><h2 data-i18n="screenshotsTitle">لقطات حقيقية،<br><em>لا صور دعائية.</em></h2></div><p data-i18n="screenshotsIntro">لن نسمّي تصور الواجهة لقطة شاشة. لم تتوفر بعد لقطات حقيقية موثّقة من تشغيل الإصدار الجديد على Windows.</p></div>
+      <div class="screenshots-empty"><div class="empty-visual"><span class="empty-frame"><i></i><i></i><i></i><b>BRQ</b><small data-i18n="emptyImageLabel">بانتظار لقطات تشغيل فعلية</small></span><span class="empty-corner">01 — 04</span></div><div class="empty-copy"><span class="feature-state roadmap" data-i18n="notCaptured">لم تُلتقط بعد</span><h3 data-i18n="emptyTitle">المعرض ينتظر التحقق العملي</h3><p data-i18n="emptyText">يتطلب توثيق المعرض تشغيل البرنامج على Windows والتقاط نوافذه الفعلية. الصور أعلاه مجرد حالة انتظار وليست صورًا للتطبيق.</p></div></div>
+    </section>
+
+    <section id="download" class="download-section">
+      <div class="download-inner section-wrap"><div class="download-copy"><div class="eyebrow">03 / <span data-i18n="downloadKicker">التنزيل</span></div><h2 data-i18n="downloadTitle">المثبت الكامل،<br><em>على جهازك مباشرة.</em></h2><p data-i18n="downloadText">إصدار Windows مستقل ذاتي الاحتواء. يعرض الموقع رابط المثبت وحجمه بعد نجاح بناء Windows ورفع الملف إلى الإصدار الرسمي.</p>
+        <div class="release-facts"><div><small data-i18n="factVersion">الإصدار</small><b id="releaseVersion">0.5.0</b></div><div><small data-i18n="factSize">حجم المثبت</small><b id="releaseSize" data-i18n="sizePending">بانتظار قياس الملف</b></div><div><small data-i18n="factPlatform">المنصة</small><b>Windows x64</b></div><div><small data-i18n="factRuntime">المتطلبات</small><b>.NET 8 · Windows 10/11</b></div></div>
+        <a id="downloadButton" href="#" class="button primary disabled" aria-disabled="true"><span data-i18n="downloadPending">سيُفعّل بعد تحقق الإصدار</span><span aria-hidden="true">↓</span></a><p class="download-note" data-i18n="activationNote">يلزم اتصال بالإنترنت عند التفعيل؛ يمكن للتحقق المحلي إتاحة فترة سماح دون اتصال تصل إلى 72 ساعة. رمز الترخيص مخصص لجهاز واحد.</p>
+      </div><div class="release-card"><div class="release-icon">BRQ<span>STUDIO</span></div><div class="release-card-heading"><span class="release-badge" data-i18n="releaseBadge">إصدار Windows</span><h3>BRQ Mouse Studio</h3><p data-i18n="releaseCardSub">مثبت مستقل · Windows x64</p></div><div class="release-card-rule"></div><div class="release-card-row"><span data-i18n="releaseFile">الملف</span><b>BRQMouseStudio-Setup-win-x64.exe</b></div><div class="release-card-row"><span data-i18n="releaseBuild">حالة البناء</span><b id="buildStatus" data-i18n="buildPending">جارٍ التحقق من إصدار Windows</b></div><div class="release-card-row"><span data-i18n="releaseChannel">القناة</span><b data-i18n="stableChannel">الإصدار المستقر</b></div></div></div>
+    </section>
+
+    <section id="releases" class="releases section-wrap">
+      <div class="section-heading"><div><div class="eyebrow">04 / <span data-i18n="releaseKicker">سجل التحديثات</span></div><h2 data-i18n="releaseTitle">كل تحديث،<br><em>بوضوح.</em></h2></div><p data-i18n="releaseIntro">سجل مختصر للتغييرات المنشورة فعليًا، لا لوعود قيد التطوير.</p></div>
+      <div class="timeline"><article class="timeline-item current"><div class="timeline-marker"></div><div class="timeline-content"><div class="timeline-meta"><b>0.5.0</b><span data-i18n="releaseCurrent">قيد البناء والتحقق</span><time>2026</time></div><h3 data-i18n="release05Title">محدد ماوس بصري وMini Mode</h3><p data-i18n="release05Text">سيُثبت النشر بعد نجاح بناء Windows ورفع المثبت. يضيف المحدد المرئي، لوحة مفاتيح قابلة للنقر، ونافذة تحكم مصغّرة مرتبطة بمحركات الأتمتة.</p></div></article>
+        <article class="timeline-item"><div class="timeline-marker"></div><div class="timeline-content"><div class="timeline-meta"><b>0.4.0</b><span data-i18n="releasePrevious">متاح</span><time>2026</time></div><h3 data-i18n="release04Title">دفعات ماوس أسرع وقابلة للضبط</h3><p data-i18n="release04Text">حجم دفعة حتى 100 عملية، عداد بعدد الإجراءات، لوحة مفاتيح وتسلسلات، نقاط شاشة محمية بتغيّر العرض، ومسجل ماكرو محلي.</p></div></article></div>
+    </section>
+
+    <section id="faq" class="faq section-wrap">
+      <div class="section-heading"><div><div class="eyebrow">05 / <span data-i18n="faqKicker">معلومات قبل التثبيت</span></div><h2 data-i18n="faqTitle">أسئلة<br><em>متكررة.</em></h2></div><p data-i18n="faqIntro">إجابات مباشرة عن التوافق والتشغيل والخصوصية والترخيص.</p></div>
+      <div class="faq-list">
+        <details><summary data-i18n="faq1q">ما أنظمة Windows المدعومة؟</summary><p data-i18n="faq1a">Windows 10 وWindows 11 بنظام 64-bit. حزمة المثبت مستقلة وتتضمن .NET runtime.</p></details>
+        <details><summary data-i18n="faq2q">هل يعمل التطبيق داخل المتصفح أو يحتاج إنترنت دائمًا؟</summary><p data-i18n="faq2a">لا، هو تطبيق Windows منفصل ويعمل محليًا. يحتاج الإنترنت عند تفعيل الترخيص أو التحقق من الخادم؛ توجد فترة سماح محلية موثقة حتى 72 ساعة.</p></details>
+        <details><summary data-i18n="faq3q">كيف يتوقف الماوس؟</summary><p data-i18n="faq3a">زر Stop واختصار F6 يوقفان بعد اكتمال الدفعة الحالية. الحد الأعلى للدفعة 100 عملية؛ أغلق التطبيق لإلغاء أي تشغيل متبقٍ.</p></details>
+        <details><summary data-i18n="faq4q">هل تُرفع تسجيلات الماكرو أو صور الشاشة؟</summary><p data-i18n="faq4a">لا يرفع التطبيق ملفات الماكرو أو صور الشاشة. تسجيل الماكرو يثبت خطافات إدخال مؤقتة وقد يلتقط معلومات حساسة؛ سيعرض تحذيرًا وموافقة قبل البدء، وتبقى الأحداث في الذاكرة حتى تحفظها بنفسك.</p></details>
+        <details><summary data-i18n="faq5q">هل تتوفر OCR وSmart Macros الآن؟</summary><p data-i18n="faq5a">لا. Screen Monitor/OCR وSmart Macros عناصر مستقبلية وليست ميزات عاملة في المثبت الحالي.</p></details>
+        <details><summary data-i18n="faq6q">هل يتضمن الموقع الدفع؟</summary><p data-i18n="faq6a">لا توجد بوابة دفع أو اشتراكات. الشراء والتفعيل يتمان يدويًا عبر حساب الدعم؛ لا نعرض سعرًا غير معتمد.</p></details>
+      </div>
+    </section>
+
+    <section id="support" class="support-section"><div class="support-inner section-wrap"><div><div class="eyebrow">06 / <span data-i18n="supportKicker">الدعم</span></div><h2 data-i18n="supportTitle">ملاحظة منك،<br><em>تحسين للمنتج.</em></h2><p data-i18n="supportText">للاستفسار عن الترخيص أو الإبلاغ عن مشكلة، تواصل عبر حساب TikTok المرتبط بالمشروع.</p></div><a class="button outline" href="https://www.tiktok.com/@f_k2" target="_blank" rel="noopener noreferrer">TikTok <b>@f_k2</b><span>↗</span></a></div></section>
+  </main>
+  <footer class="footer"><a href="#home" class="brand"><img src="/assets/brq-wordmark.png" alt="BRQ"><span>BRQ <b>MOUSE STUDIO</b></span></a><p data-i18n="footerPromise">أتمتة محلية. قرار التشغيل لك.</p><div><a href="#faq" data-i18n="footerFaq">الأسئلة الشائعة</a><a href="https://www.tiktok.com/@f_k2" target="_blank" rel="noopener noreferrer">@f_k2 ↗</a></div><small>© 2026 BRQ Mouse Studio</small></footer>
+</body>
+</html>

@@ -1,9 +1,9 @@
 # بناء المثبّت من الهاتف عبر GitHub Actions
 
-يتكفل GitHub Actions بتشغيل بيئة Windows سحابية. لا يحتاج رفع الشفرة أو استخدام PowerShell من الآيفون بعد إعداد المستودع.
+يستخدم المشروع GitHub Actions لتشغيل Windows سحابيًا، فلا يحتاج المستخدم إلى كمبيوتر Windows لبناء المثبّت. التحديثات تُدفع إلى مستودع BRQ المرتبط، ويعمل المسار تلقائيًا عند تغيير `BRQMouseStudio-Source.zip` أو ملف workflow. يمكن أيضًا فتح تبويب **Actions** ثم **Build BRQ Mouse Studio** ثم **Run workflow**.
 
-بعد أن يظهر المستودع الخاص `BRQMouseStudio` في حسابك، افتح تبويب **Actions**، واختر **Build BRQ Mouse Studio**، ثم اضغط **Run workflow**. عند اكتمال المهمة بنجاح، افتح نتيجة التشغيل، وانتقل إلى **Artifacts**، ونزّل `BRQMouseStudio-Windows-Installer.zip` إلى الهاتف. فك ملف Artifact المضغوط لتحصل على `BRQMouseStudio-Setup-0.2.0-win-x64.exe`.
+عند نجاح التشغيل، يحتوي **Artifacts** على `BRQMouseStudio-Windows-Installer.zip`، وهو ملف مؤقت يحتفظ به GitHub لمدة 30 يومًا. فكّه للحصول على `BRQMouseStudio-Setup-0.5.0-win-x64.exe`. هذا Artifact مخصص للبناء والتحقق، وليس رابط تنزيل دائمًا.
 
-سير البناء موجود في `.github/workflows/build.yml`. يشتغل تلقائيًا عند تعديل ZIP الجذر أو ملف الـworkflow، ويمكن تشغيله يدويًا من Actions. يحفظ GitHub الـArtifact لمدة 30 يومًا حسب إعداد Workflow الحالي. نتائج البناء لا تنشئ إصدار Release عامًا، ولا تُنشر على موقع التنزيل تلقائيًا. نجاح البناء يثبت التجميع فقط؛ اختبر إرسال الماوس والمفاتيح والإيقاف الفوري على جهاز Windows قبل النشر العام.
+بعد نجاح CI، يُرفع المثبّت إلى GitHub Release باسم `v0.5.0` حتى يصبح له رابط مباشر دائم ويُستخدم في الموقع. لا يظهر الإصدار النهائي أو يتغير رابط الموقع قبل التأكد من وجود أصل EXE وقياس حجمه. إصدار 0.4.0 السابق ليس حزمة 0.5.0.
 
-بعد اختبار المثبّت على جهاز Windows، انشره في الموقع بشكل منفصل في `downloads/` وحدّث زر التنزيل من حزمة المصدر إلى الملف النهائي. لا يوجه الموقع إلى ملف EXE إلا بعد نجاح أول تشغيل للبناء ومراجعة Artifact.
+يمكن متابعة البناء على [GitHub Actions](https://github.com/xms27/BRQMouseStudio/actions) وفتح [الإصدارات](https://github.com/xms27/BRQMouseStudio/releases). نجاح workflow يثبت نجاح التجميع فقط؛ لا يثبت تجربة تثبيت وتشغيل عملية على جهاز Windows.

@@ -51,6 +51,9 @@ internal sealed class MainForm : Form
     private readonly Label keyStatus = new();
     private readonly Label keyCounter = new();
     private readonly Label keyHint = new();
+    private readonly Button miniModeButton = new();
+    private readonly InteractiveMouseSelector mouseSelector = new();
+    private MiniModeForm? miniMode;
     private readonly Label runtimeLabel = new();
     private readonly Label keyRuntimeLabel = new();
     private readonly Stopwatch runClock = new();
@@ -130,7 +133,7 @@ internal sealed class MainForm : Form
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(28), ColumnCount = 1, RowCount = 7, BackColor = Background };
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 160));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
@@ -139,10 +142,13 @@ internal sealed class MainForm : Form
 
         var header = new Panel { Dock = DockStyle.Fill, BackColor = Background };
         var brand = MakeLabel("BRQ", 22, Purple, true); brand.Location = new Point(0, 5); brand.AutoSize = true;
-        var subtitle = MakeLabel("MOUSE STUDIO  /  0.4.0", 9, Color.Silver, true); subtitle.Location = new Point(68, 19); subtitle.AutoSize = true;
-        languageButton.Text = "EN"; StyleButton(languageButton, Panel, Color.White); languageButton.Size = new Size(58, 34); languageButton.Anchor = AnchorStyles.Top | AnchorStyles.Right; languageButton.Location = new Point(Width - 154, 6);
+        var subtitle = MakeLabel("MOUSE STUDIO  /  0.5.0", 9, Color.Silver, true); subtitle.Location = new Point(68, 19); subtitle.AutoSize = true;
+        languageButton.Text = "EN"; StyleButton(languageButton, Panel, Color.White); languageButton.Size = new Size(58, 34); languageButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        miniModeButton.Text = "Mini"; StyleButton(miniModeButton, Panel, Color.White); miniModeButton.Size = new Size(68, 34); miniModeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        header.SizeChanged += (_, _) => { languageButton.Location = new Point(header.ClientSize.Width - 70, 6); miniModeButton.Location = new Point(header.ClientSize.Width - 148, 6); };
+        miniModeButton.Click += (_, _) => ShowMiniMode();
         languageButton.Click += (_, _) => { isArabic = !isArabic; ApplyLanguage(); };
-        header.Controls.AddRange([brand, subtitle, languageButton]); root.Controls.Add(header, 0, 0);
+        header.Controls.AddRange([brand, subtitle, languageButton, miniModeButton]); root.Controls.Add(header, 0, 0);
 
         var intro = new Panel { Dock = DockStyle.Fill, BackColor = Background };
         var title = MakeLabel("", 20, Color.White, true); title.Name = "title"; title.Location = new Point(0, 2); title.AutoSize = true;
@@ -150,7 +156,12 @@ internal sealed class MainForm : Form
         intro.Controls.AddRange([title, hint]); root.Controls.Add(intro, 0, 1);
 
         var actionPanel = MakeCard(root, 2, out var actionTitle); actionTitle.Name = "actionTitle";
-        actionBox.DropDownStyle = ComboBoxStyle.DropDownList; actionBox.Items.AddRange(["Left Click", "Right Click", "Middle Click", "Scroll Up", "Scroll Down"]); actionBox.SelectedIndex = 0; StyleInput(actionBox); actionBox.Dock = DockStyle.Bottom; actionPanel.Controls.Add(actionBox);
+        actionBox.DropDownStyle = ComboBoxStyle.DropDownList; actionBox.Items.AddRange(["Left Click", "Right Click", "Middle Click", "Scroll Up", "Scroll Down"]); actionBox.SelectedIndex = 0; StyleInput(actionBox); actionBox.Dock = DockStyle.Bottom; actionBox.Height = 28;
+        mouseSelector.Location = new Point(14, 28); mouseSelector.Height = 84; mouseSelector.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+        actionPanel.SizeChanged += (_, _) => mouseSelector.Width = Math.Max(300, actionPanel.ClientSize.Width - 28);
+        mouseSelector.SelectionChanged += index => { if (actionBox.SelectedIndex != index) actionBox.SelectedIndex = index; };
+        actionBox.SelectedIndexChanged += (_, _) => mouseSelector.SetSelectedIndex(actionBox.SelectedIndex);
+        actionPanel.Controls.Add(actionBox); actionPanel.Controls.Add(mouseSelector);
 
         var intervalPanel = MakeCard(root, 3, out var intervalTitle); intervalTitle.Name = "intervalTitle";
         var intervalRow = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 37, BackColor = Panel, WrapContents = false };
@@ -188,7 +199,7 @@ internal sealed class MainForm : Form
         var grid = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24), ColumnCount = 1, RowCount = 9, BackColor = Background };
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
-        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
+        grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 188));
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
         grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
@@ -203,10 +214,19 @@ internal sealed class MainForm : Form
         keyHint.Name = "keyboardHint"; keyHint.Dock = DockStyle.Fill; keyHint.ForeColor = Color.FromArgb(174, 165, 188); keyHint.TextAlign = ContentAlignment.MiddleLeft; grid.Controls.Add(keyHint, 0, 1);
 
         var choicePanel = MakeKeyboardCard();
-        var choiceRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Panel, Padding = new Padding(2) };
+        var choiceRow = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, WrapContents = false, BackColor = Panel, Padding = new Padding(2) };
         keyBox.DropDownStyle = ComboBoxStyle.DropDownList; keyBox.Width = 170; StyleInput(keyBox); PopulateKeys();
         keyModeBox.DropDownStyle = ComboBoxStyle.DropDownList; keyModeBox.Width = 210; StyleInput(keyModeBox);
-        choiceRow.Controls.Add(keyBox); choiceRow.Controls.Add(keyModeBox); choicePanel.Controls.Add(choiceRow); grid.Controls.Add(choicePanel, 0, 2);
+        choiceRow.Controls.Add(keyBox); choiceRow.Controls.Add(keyModeBox);
+        var visibleKeys = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true, BackColor = Panel, Padding = new Padding(2) };
+        foreach (var choice in keyBox.Items.Cast<KeyChoice>())
+        {
+            var keyButton = new Button { Text = choice.Name, Width = Math.Clamp(24 + choice.Name.Length * 7, 38, 88), Height = 28, Margin = new Padding(2), FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(37, 31, 49), ForeColor = Color.WhiteSmoke, AccessibleName = $"Select key {choice.Name}" };
+            keyButton.FlatAppearance.BorderColor = Color.FromArgb(73, 61, 91);
+            keyButton.Click += (_, _) => keyBox.SelectedItem = choice;
+            visibleKeys.Controls.Add(keyButton);
+        }
+        choicePanel.Controls.Add(visibleKeys); choicePanel.Controls.Add(choiceRow); grid.Controls.Add(choicePanel, 0, 2);
 
         var timingPanel = MakeKeyboardCard();
         var timingRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, BackColor = Panel, Padding = new Padding(2) };
@@ -327,6 +347,7 @@ internal sealed class MainForm : Form
         screenPage.Text = isArabic ? "إجراءات الشاشة" : "Screen Actions";
         macroPage.Text = isArabic ? "تسجيل الماكرو" : "Macro Recorder";
         languageButton.Text = isArabic ? "EN" : "عربي";
+        miniModeButton.Text = isArabic ? "مصغّر" : "Mini";
         Find("title").Text = isArabic ? "إعداد تكرار الماوس" : "Mouse repeat settings";
         Find("hint").Text = isArabic ? "تنبيه: الدفعات الكبيرة قد تُجهد التطبيق المستهدف؛ الإيقاف بعد الدفعة بـ F6 أو الزر." : "Large bursts may strain the target app; F6 or Stop halts after the current burst.";
         Find("actionTitle").Text = isArabic ? "إجراء الماوس" : "MOUSE ACTION";
@@ -466,6 +487,29 @@ internal sealed class MainForm : Form
     }
 
     private bool IsRunning => runActive;
+
+    private void ShowMiniMode()
+    {
+        if (miniMode is { IsDisposed: false }) { if (!miniMode.Visible) miniMode.Show(this); miniMode.Activate(); return; }
+        miniMode = new MiniModeForm(() => IsRunning, () => completed, () => isArabic,
+            StartCurrentAutomation, StopRun, ReturnToMainWindow);
+        miniMode.Show(this);
+    }
+
+    private void StartCurrentAutomation()
+    {
+        if (tabs.SelectedTab == mousePage) _ = StartMouseAsync();
+        else if (tabs.SelectedTab == keyboardPage) _ = StartKeyboardAsync();
+        else MessageBox.Show(this, isArabic ? "Mini Mode يشغّل أتمتة الماوس أو لوحة المفاتيح المحددة في النافذة الرئيسية." : "Mini Mode starts the mouse or keyboard tool selected in the main window.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private void ReturnToMainWindow()
+    {
+        Show();
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        Activate();
+        if (miniMode is { IsDisposed: false }) miniMode.Hide();
+    }
 
     private async Task RunExclusiveAsync(Func<CancellationToken, Task> operation)
     {
