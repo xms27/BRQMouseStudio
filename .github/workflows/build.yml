@@ -3,12 +3,13 @@ name: Build BRQ Mouse Studio
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'BRQMouseStudio-Source.zip'
-      - '.github/workflows/build.yml'
+    branches:
+      - main
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -63,3 +64,15 @@ jobs:
           path: source/artifacts/installer/*.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub preview release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem source/artifacts/installer/BRQMouseStudio-Setup-*.exe | Select-Object -First 1
+          if (-not $installer) { throw 'Version-tag release requires the Windows installer.' }
+          gh release create "$env:RELEASE_TAG" "$($installer.FullName)" --title "BRQ Mouse Studio $env:RELEASE_TAG" --prerelease --notes "Windows CI build. This preview has not been hand-tested on a Windows device."
+          if ($LASTEXITCODE -ne 0) { throw "GitHub release creation failed: $LASTEXITCODE" }
