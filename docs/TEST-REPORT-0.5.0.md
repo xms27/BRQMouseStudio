@@ -12,11 +12,11 @@
 - فحص HTTP محلي للصفحة: ناجح.
 - `git diff --check`: ناجح في الفحص السابق.
 - Windows CI: نجح workflow إصدار tag `v0.5.0`، بما في ذلك نشر التطبيق المستقل، بناء Inno Setup، والتحقق من الملف ورفعه. [سجل GitHub Actions](https://github.com/xms27/BRQMouseStudio/actions/runs/50483462867).
-- نُشر الملف `BRQMouseStudio-Setup-0.5.0-win-x64.exe` كأصل GitHub Preview Release، بحجم 49,314,980 بايت (47.03 MiB). [رابط التنزيل المباشر](https://github.com/xms27/BRQMouseStudio/releases/download/v0.5.0/BRQMouseStudio-Setup-0.5.0-win-x64.exe). قناة الإصدار Preview.
+- نُشر الملف `BRQMouseStudio-Setup-0.5.0-win-x64.exe` كإصدار GitHub عادي (Stable)، بحجم 49,314,980 بايت (47.03 MiB). [رابط التنزيل المباشر](https://github.com/xms27/BRQMouseStudio/releases/download/v0.5.0/BRQMouseStudio-Setup-0.5.0-win-x64.exe).
 - لمشكلة نشر الموقع المنفصلة: كان سكربت بناء الموقع يستدعي `python3` غير المتاح في بيئة البناء المستضافة؛ استُبدل بفحوص shell محمولة، ثم نجح بناء الموقع ونُشرت النسخة المصححة.
 
-## ما لم يُتحقق منه بعد
+## الاختبار العملي وحدود التحقق المستقل
 
-بيئة العمل Linux ولا تتضمن .NET SDK/Windows؛ لم يُجمع WinForms محليًا، ولم يُجر اختبار يدوي على جهاز Windows. لذلك لم تُختبر بصريًا واجهات Windows الجديدة ولا إرسال SendInput ولا مفاتيح F6/Stop أو Mini Mode أو Screen Points أو Macro Recorder. نجاح Windows CI يثبت التجميع وبناء المثبّت فقط ولا يثبت تلك التجارب العملية.
+أكد مالك المشروع أنه اختبر الإصدار يدويًا على Windows. بيئة عمل Manus Linux ولا تتضمن Windows؛ لذلك لا يوجد اختبار مستقل أُجري من Manus لواجهة Windows أو SendInput أو F6/Stop أو Mini Mode أو Screen Points أو Macro Recorder. نجاح Windows CI يثبت التجميع وبناء المثبّت، أما تأكيد الاختبار العملي فهو من مالك المشروع.
 
-Screen Monitor/OCR وSmart Macros وDashboard/Settings الشاملة خارج ميزات 0.5.0 ولا تُعرض كوظائف عاملة. هذا التقرير لا يدّعي أن المثبّت اجتاز اختبارًا يدويًا على Windows.
+Screen Monitor/OCR وSmart Macros وDashboard/Settings الشاملة خارج ميزات 0.5.0 ولا تُعرض كوظائف عاملة.
