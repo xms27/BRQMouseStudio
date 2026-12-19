@@ -15,7 +15,7 @@
 
 ## التنزيل
 
-صفحة المشروع: [brqmouse-ec7vgpt6.manus.space](https://brqmouse-ec7vgpt6.manus.space/). المثبت النهائي سيُنشر كأصل مباشر لإصدار GitHub Release بعد نجاح Windows CI، ولا ينبغي اعتبار Artifact المؤقت أو الإصدار 0.4.0 بديلًا عن 0.5.0. استخدم رابط التنزيل الظاهر في الموقع بعد إعلان توفر النسخة.
+صفحة المشروع: [brqmouse-ec7vgpt6.manus.space](https://brqmouse-ec7vgpt6.manus.space/). نجح Windows CI للإصدار 0.5.0 ونُشر المثبت كـGitHub Preview Release، وليس إصدارًا مستقرًا. [تنزيل المثبت مباشرةً](https://github.com/xms27/BRQMouseStudio/releases/download/v0.5.0/BRQMouseStudio-Setup-0.5.0-win-x64.exe) — `BRQMouseStudio-Setup-0.5.0-win-x64.exe`، الحجم 49,314,980 بايت (47.03 MiB). نجاح CI يثبت البناء فقط؛ لم يُختبر التطبيق يدويًا على جهاز Windows.
 
 ## إدارة التراخيص
 
@@ -25,4 +25,4 @@
 
 المصدر في `src/BRQMouseStudio/`، وسكربت البناء المحلي في `scripts/build-windows.ps1`، وإعداد Inno Setup في `installer/BRQMouseStudio.iss`. اتبع [دليل بناء Windows](docs/BUILD.md) أو [دليل GitHub Actions من الهاتف](docs/GITHUB-ACTIONS.md).
 
-فحوص الموقع: `python3 scripts/validate-site.py` ثم `bash scripts/build-site.sh`. يتطلب تجميع البرنامج Windows GitHub Actions؛ نجاح CI يثبت إمكانية التجميع، ولا يعني أن البرنامج جُرّب يدويًا على جهاز Windows. راجع [تقرير 0.5.0](docs/TEST-REPORT-0.5.0.md) للنتيجة والحدود.
+فحوص الموقع محليًا: `python3 scripts/validate-site.py` ثم `bash scripts/build-site.sh`. سكربت النشر `scripts/build-site.sh` لا يعتمد على Python في بيئة الاستضافة. تجميع التطبيق يتم عبر Windows GitHub Actions؛ نجاح CI يثبت إمكانية التجميع، ولا يعني أن البرنامج جُرّب يدويًا على جهاز Windows. راجع [تقرير 0.5.0](docs/TEST-REPORT-0.5.0.md) للنتيجة والحدود.

@@ -7,14 +7,16 @@
 ## نتائج قابلة للإثبات
 
 - فحص الموقع `python3 scripts/validate-site.py`: ناجح محليًا (IDs فريدة، روابط داخلية، مفاتيح ترجمة، ووسوم الميزات المخططة).
-- `bash scripts/build-site.sh`: ناجح محليًا.
+- `bash scripts/build-site.sh`: ناجح محليًا؛ سكربت النشر لا يستدعي Python، لتوافقه مع بيئة الاستضافة.
 - `node --check app.js`: ناجح.
 - فحص HTTP محلي للصفحة: ناجح.
 - `git diff --check`: ناجح في الفحص السابق.
-- Windows CI: بانتظار تشغيل workflow للإصدار 0.5.0؛ تُحدّث هذه النتيجة ورابط التشغيل وحجم المثبّت بعد اكتماله.
+- Windows CI: نجح workflow إصدار tag `v0.5.0`، بما في ذلك نشر التطبيق المستقل، بناء Inno Setup، والتحقق من الملف ورفعه. [سجل GitHub Actions](https://github.com/xms27/BRQMouseStudio/actions/runs/50483462867).
+- نُشر الملف `BRQMouseStudio-Setup-0.5.0-win-x64.exe` كأصل GitHub Preview Release، بحجم 49,314,980 بايت (47.03 MiB). [رابط التنزيل المباشر](https://github.com/xms27/BRQMouseStudio/releases/download/v0.5.0/BRQMouseStudio-Setup-0.5.0-win-x64.exe). قناة الإصدار Preview.
+- لمشكلة نشر الموقع المنفصلة: كان سكربت بناء الموقع يستدعي `python3` غير المتاح في بيئة البناء المستضافة؛ استُبدل بفحوص shell محمولة، ثم نجح بناء الموقع ونُشرت النسخة المصححة.
 
 ## ما لم يُتحقق منه بعد
 
-بيئة العمل Linux ولا تتضمن .NET SDK/Windows؛ لم يُجمع WinForms محليًا، ولم يُجر اختبار يدوي على جهاز Windows. لذلك لم تُختبر بصريًا واجهات Windows الجديدة ولا إرسال SendInput ولا مفاتيح F6/Stop أو Mini Mode أو Screen Points أو Macro Recorder. نجاح Windows CI، إن اكتمل، يثبت التجميع وبناء المثبّت فقط ولا يثبت تلك التجارب العملية.
+بيئة العمل Linux ولا تتضمن .NET SDK/Windows؛ لم يُجمع WinForms محليًا، ولم يُجر اختبار يدوي على جهاز Windows. لذلك لم تُختبر بصريًا واجهات Windows الجديدة ولا إرسال SendInput ولا مفاتيح F6/Stop أو Mini Mode أو Screen Points أو Macro Recorder. نجاح Windows CI يثبت التجميع وبناء المثبّت فقط ولا يثبت تلك التجارب العملية.
 
 Screen Monitor/OCR وSmart Macros وDashboard/Settings الشاملة خارج ميزات 0.5.0 ولا تُعرض كوظائف عاملة. هذا التقرير لا يدّعي أن المثبّت اجتاز اختبارًا يدويًا على Windows.
