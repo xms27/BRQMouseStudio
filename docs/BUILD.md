@@ -22,11 +22,15 @@ Set-ExecutionPolicy -Scope Process Bypass
 يشغّل السكربت `dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true`، ثم مترجم Inno Setup. المسارات المتوقعة:
 
 - التطبيق: `src/BRQMouseStudio/bin/Release/net8.0-windows/win-x64/publish/BRQMouseStudio.exe`
-- المثبّت: `artifacts/installer/BRQMouseStudio-Setup-0.5.0-win-x64.exe`
+- المثبّت: `artifacts/installer/BRQMouseStudio-Setup-0.6.0-win-x64.exe`
 
 ## البناء السحابي
 
-يُشغّل GitHub Actions على Windows عند تحديث `BRQMouseStudio-Source.zip` أو سير البناء، أو يدويًا من تبويب Actions. يرفع Artifact مؤقتًا لمدة 30 يومًا. Artifact ليس إصدارًا عامًا ولا رابط الموقع المباشر؛ بعد نجاح البناء يُنشر المثبت في إصدار GitHub Release `v0.5.0`.
+يُشغّل GitHub Actions على Windows عند تحديث `BRQMouseStudio-Source.zip` أو سير البناء، أو يدويًا من تبويب Actions. يرفع Artifact مؤقتًا لمدة 30 يومًا. Artifact ليس إصدارًا عامًا ولا رابط الموقع المباشر؛ يُنشأ Artifact على البناء اليدوي أو تحديث `main`. لا يُنشأ إصدار GitHub جديد إلا عند دفع وسم إصدار؛ الوسوم `v*` تُنشر كإصدارات تجريبية غير مستقرة عبر سير العمل الحالي. الإصدار المستقر السابق `v0.5.0` لا يُستبدل.
+
+## حالة إصدار الواجهة 0.6.0
+
+يتضمن 0.6.0 إعادة تصميم الواجهة الرئيسية. الأقسام العاملة مرتبطة بالأدوات الموجودة فقط؛ مراقبة الشاشة والماكرو الذكي والإعدادات و«حول» تظهر «قريبًا» ومعطّلة. زر الترخيص يفتح نموذج التفعيل الموجود. نجاح البناء الآلي لا يعني أن الإصدار اختُبر يدويًا على Windows أو أصبح Stable.
 
 ## التحقق والسلامة
 
