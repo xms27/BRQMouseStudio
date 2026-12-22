@@ -19,11 +19,12 @@ public sealed record SentinelSettings
     public DateTimeOffset? LastScheduledScanUtc { get; init; }
     public string Language { get; init; } = "ar";
 }
-public enum Edition { Basic, Plus, Business }
+public enum Edition { FreeTrial, Starter, Pro, Ultimate }
 public sealed record LicenseState(bool IsValid, string? Edition, DateTimeOffset? ExpiresAt, string? Message)
 {
-    public bool AllowsRealtime => IsValid && Edition is "plus" or "business";
-    public bool AllowsSchedules => IsValid && Edition is "plus" or "business";
-    public bool AllowsMultiFolder => IsValid && Edition is "plus" or "business";
+    public bool AllowsRealtime => IsValid && Edition is "free-trial" or "starter" or "pro" or "ultimate";
+    public bool AllowsSchedules => IsValid && Edition is "pro" or "ultimate";
+    public bool AllowsMultiFolder => IsValid && Edition is "pro" or "ultimate";
+    public bool AllowsQuarantine => IsValid && Edition is "pro" or "ultimate";
     public static LicenseState Invalid(string? message = null) => new(false, null, null, message);
 }

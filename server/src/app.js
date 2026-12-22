@@ -112,30 +112,35 @@ export function createApp({ config, pool, privateKey }) {
   });
 
   admin.get('/overview', wrap(async (_req, res) => {
-    const [rows] = await pool.execute(
-      "SELECT COUNT(*) AS total, COALESCE(SUM(status='active'),0) AS active, COALESCE(SUM(status='disabled'),0) AS disabled, COALESCE(SUM(device_hash IS NULL),0) AS unassigned FROM licenses WHERE product_code=?",
-      [_req.query.product === 'file-sentinel' ? 'file-sentinel' : 'mouse-studio'],
-    );
+    const product = _req.query.product;
+    const [rows] = product === 'bundle'
+      ? await pool.execute("SELECT COUNT(*) AS total,COALESCE(SUM(status='active' AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(3))),0) AS active,COALESCE(SUM(status='disabled'),0) AS disabled,COALESCE(SUM(activated_at IS NULL),0) AS unassigned FROM license_subscriptions")
+      : await pool.execute("SELECT COUNT(*) AS total, COALESCE(SUM(status='active' AND (expires_at IS NULL OR expires_at>UTC_TIMESTAMP(3))),0) AS active, COALESCE(SUM(status='disabled'),0) AS disabled, COALESCE(SUM(device_hash IS NULL),0) AS unassigned FROM licenses WHERE product_code=?", [product === 'file-sentinel' ? 'file-sentinel' : 'mouse-studio']);
     res.set('Cache-Control', 'no-store').json(rows[0] || { total: 0, active: 0, disabled: 0, unassigned: 0 });
   }));
 
   admin.post('/licenses/batch', wrap(async (req, res) => {
     const count = Number(req.body?.count);
     if (!Number.isInteger(count) || count < 1 || count > 500) return res.status(400).json({ error: 'count_must_be_1_to_500' });
-    const productCode = req.body?.productCode === 'file-sentinel' ? 'file-sentinel' : req.body?.productCode === 'mouse-studio' || !req.body?.productCode ? 'mouse-studio' : null;
+    const productCode = ['file-sentinel', 'bundle', 'mouse-studio'].includes(req.body?.productCode) ? req.body.productCode : !req.body?.productCode ? 'mouse-studio' : null;
     const planCode = req.body?.planCode || null;
-    if (!productCode || (productCode === 'file-sentinel' && !['basic', 'plus', 'business'].includes(planCode)) || (productCode === 'mouse-studio' && planCode !== null)) return res.status(400).json({ error: 'invalid_product_or_plan' });
+    const valid = productCode === 'mouse-studio' ? planCode === null
+      : productCode === 'file-sentinel' ? planCode === 'free-trial'
+        : ['starter', 'pro', 'ultimate'].includes(planCode);
+    if (!productCode || !valid) return res.status(400).json({ error: 'invalid_product_or_plan' });
     const conn = await pool.getConnection();
     const issued = [];
     try {
       await conn.beginTransaction();
       for (let i = 0; i < count; i++) {
         const code = generateCode();
-        await conn.execute('INSERT INTO licenses(code_hash,product_code,plan_code) VALUES(?,?,?)', [service.hashCode(code), productCode, planCode]);
+        if (productCode === 'bundle') await conn.execute('INSERT INTO license_subscriptions(code_hash,plan_code) VALUES(?,?)', [service.hashCode(code), planCode]);
+        else await conn.execute('INSERT INTO licenses(code_hash,product_code,plan_code) VALUES(?,?,?)', [service.hashCode(code), productCode, planCode]);
         issued.push(code);
       }
       await conn.commit();
-      res.set('Cache-Control', 'no-store').json({ count: issued.length, codes: issued, warning: 'Codes shown once; store securely.' });
+      const details = productCode === 'mouse-studio' ? null : { product: productCode === 'bundle' ? 'mouse-studio + file-sentinel' : 'file-sentinel', plan: planCode, days: planCode === 'free-trial' ? 7 : 39, priceSar: planCode === 'free-trial' ? 0 : 99, devicesPerProduct: planCode === 'ultimate' ? 3 : planCode === 'pro' ? 2 : 1 };
+      res.set('Cache-Control', 'no-store').json({ count: issued.length, codes: issued, details, warning: 'Codes shown once; store securely.' });
     } catch (error) {
       await conn.rollback();
       throw error;
@@ -145,8 +150,10 @@ export function createApp({ config, pool, privateKey }) {
   }));
 
   admin.get('/licenses', wrap(async (req, res) => {
-    const product = req.query.product === 'file-sentinel' ? 'file-sentinel' : 'mouse-studio';
-    const [rows] = await pool.execute('SELECT id,status,device_hash,activated_at,created_at,updated_at,product_code,plan_code FROM licenses WHERE product_code=? ORDER BY id DESC LIMIT 500', [product]);
+    const product = req.query.product === 'file-sentinel' ? 'file-sentinel' : req.query.product === 'bundle' ? 'bundle' : 'mouse-studio';
+    const [rows] = product === 'bundle'
+      ? await pool.execute("SELECT s.id,CASE WHEN s.status='active' AND s.expires_at IS NOT NULL AND s.expires_at<=UTC_TIMESTAMP(3) THEN 'expired' ELSE s.status END AS status,NULL AS device_hash,s.activated_at,s.expires_at,s.created_at,s.updated_at,'bundle' AS product_code,s.plan_code,(SELECT COUNT(*) FROM subscription_devices d WHERE d.subscription_id=s.id AND d.product_code='mouse-studio') AS mouse_devices,(SELECT COUNT(*) FROM subscription_devices d WHERE d.subscription_id=s.id AND d.product_code='file-sentinel') AS sentinel_devices,CASE s.plan_code WHEN 'pro' THEN 2 WHEN 'ultimate' THEN 3 ELSE 1 END AS max_devices FROM license_subscriptions s WHERE s.plan_code IN ('starter','pro','ultimate') ORDER BY s.id DESC LIMIT 500")
+      : await pool.execute("SELECT l.id,CASE WHEN l.status='active' AND l.expires_at IS NOT NULL AND l.expires_at<=UTC_TIMESTAMP(3) THEN 'expired' ELSE l.status END AS status,l.device_hash,l.activated_at,l.expires_at,l.created_at,l.updated_at,l.product_code,l.plan_code,(SELECT COUNT(*) FROM license_devices d WHERE d.license_id=l.id) AS device_count,CASE l.plan_code WHEN 'free-trial' THEN 1 WHEN 'starter' THEN 1 WHEN 'pro' THEN 2 WHEN 'ultimate' THEN 3 ELSE 1 END AS max_devices FROM licenses l WHERE l.product_code=? ORDER BY l.id DESC LIMIT 500", [product]);
     res.set('Cache-Control', 'no-store').json(rows);
   }));
   admin.patch('/licenses/:id/disable', wrap(async (req, res) => {
@@ -158,13 +165,35 @@ export function createApp({ config, pool, privateKey }) {
     res.json({ ok: result.affectedRows === 1 });
   }));
   admin.post('/licenses/:id/reset', wrap(async (req, res) => {
-    const [result] = await pool.execute('UPDATE licenses SET device_hash=NULL,activated_at=NULL WHERE id=?', [req.params.id]);
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      await conn.execute('DELETE FROM license_devices WHERE license_id=?', [req.params.id]);
+      const [result] = await conn.execute('UPDATE licenses SET device_hash=NULL WHERE id=?', [req.params.id]);
+      await conn.commit();
+      res.json({ ok: result.affectedRows === 1 });
+    } catch (error) { await conn.rollback(); throw error; }
+    finally { conn.release(); }
+  }));
+  admin.patch('/subscriptions/:id/disable', wrap(async (req, res) => {
+    const [result] = await pool.execute("UPDATE license_subscriptions SET status='disabled' WHERE id=?", [req.params.id]);
     res.json({ ok: result.affectedRows === 1 });
   }));
+  admin.patch('/subscriptions/:id/enable', wrap(async (req, res) => {
+    const [result] = await pool.execute("UPDATE license_subscriptions SET status='active' WHERE id=?", [req.params.id]);
+    res.json({ ok: result.affectedRows === 1 });
+  }));
+  admin.post('/subscriptions/:id/reset', wrap(async (req, res) => {
+    const [result] = await pool.execute('DELETE FROM subscription_devices WHERE subscription_id=?', [req.params.id]);
+    res.json({ ok: result.affectedRows > 0 });
+  }));
   admin.get('/licenses.csv', wrap(async (_req, res) => {
-    const product = _req.query.product === 'file-sentinel' ? 'file-sentinel' : 'mouse-studio';
-    const [rows] = await pool.execute('SELECT id,status,device_hash,activated_at,created_at,product_code,plan_code FROM licenses WHERE product_code=? ORDER BY id', [product]);
-    const lines = ['id,status,device_hash,activated_at,created_at,product_code,plan_code', ...rows.map(row => [row.id, row.status, row.device_hash, row.activated_at, row.created_at, row.product_code, row.plan_code].map(csvCell).join(','))];
+    const product = _req.query.product === 'file-sentinel' ? 'file-sentinel' : _req.query.product === 'bundle' ? 'bundle' : 'mouse-studio';
+    const [rows] = product === 'bundle'
+      ? await pool.execute("SELECT s.id,CASE WHEN s.status='active' AND s.expires_at IS NOT NULL AND s.expires_at<=UTC_TIMESTAMP(3) THEN 'expired' ELSE s.status END AS status,s.plan_code,(SELECT COUNT(*) FROM subscription_devices d WHERE d.subscription_id=s.id AND d.product_code='mouse-studio') AS mouse_devices,(SELECT COUNT(*) FROM subscription_devices d WHERE d.subscription_id=s.id AND d.product_code='file-sentinel') AS sentinel_devices,CASE s.plan_code WHEN 'pro' THEN 2 WHEN 'ultimate' THEN 3 ELSE 1 END AS max_devices,s.activated_at,s.expires_at,s.created_at FROM license_subscriptions s WHERE s.plan_code IN ('starter','pro','ultimate') ORDER BY s.id")
+      : await pool.execute("SELECT l.id,CASE WHEN l.status='active' AND l.expires_at IS NOT NULL AND l.expires_at<=UTC_TIMESTAMP(3) THEN 'expired' ELSE l.status END AS status,l.device_hash,l.activated_at,l.expires_at,l.created_at,l.product_code,l.plan_code,(SELECT COUNT(*) FROM license_devices d WHERE d.license_id=l.id) AS device_count,CASE l.plan_code WHEN 'free-trial' THEN 1 WHEN 'starter' THEN 1 WHEN 'pro' THEN 2 WHEN 'ultimate' THEN 3 ELSE 1 END AS max_devices FROM licenses l WHERE l.product_code=? ORDER BY l.id", [product]);
+    const fields = product === 'bundle' ? ['id','status','plan_code','mouse_devices','sentinel_devices','max_devices','activated_at','expires_at','created_at'] : ['id','status','product_code','plan_code','device_count','max_devices','activated_at','expires_at','created_at'];
+    const lines = [fields.join(','), ...rows.map(row => fields.map(field => csvCell(row[field])).join(','))];
     res.set('Cache-Control', 'no-store').type('text/csv').set('Content-Disposition', 'attachment; filename="licenses.csv"').send(lines.join('\r\n'));
   }));
   admin.post('/logout', (req, res) => {

@@ -66,7 +66,7 @@ internal sealed class LicenseActivationForm : Form
         var support = new LinkLabel { Text = "الدعم عبر TikTok / Support: @f_k2", LinkColor = Color.FromArgb(186, 145, 255), ActiveLinkColor = Color.White, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
         support.LinkClicked += (_, _) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://www.tiktok.com/@f_k2") { UseShellExecute = true }); } catch { } };
         layout.Controls.Add(support, 0, 6);
-        layout.Controls.Add(new Label { Text = "ترخيص لجهاز واحد · لا تُشارك الكود / One device per license · Keep your code private", Dock = DockStyle.Fill, ForeColor = Color.Silver }, 0, 7);
+        layout.Controls.Add(new Label { Text = "رمز الاشتراك يفتح Mouse Studio وFile Sentinel حسب الباقة. / One subscription code works across BRQ apps; device limits depend on your plan.", Dock = DockStyle.Fill, ForeColor = Color.Silver }, 0, 7);
     }
 
     private async Task ActivateAsync()
@@ -140,7 +140,7 @@ internal static class LicenseService
             {
                 string error = root.TryGetProperty("error", out var errorValue) ? errorValue.GetString() ?? "" : "";
                 if ((int)response.StatusCode is 400 or 403)
-                    throw new LicenseRejectedException(error switch { "device_mismatch" => "هذا الكود مرتبط بجهاز آخر. تواصل مع الدعم لإعادة التعيين.", "license_unavailable" => "الكود غير صالح أو معطّل.", _ => "تحقق من الكود وحاول مجددًا." });
+                    throw new LicenseRejectedException(error switch { "device_mismatch" => "هذا الكود مرتبط بجهاز آخر. تواصل مع الدعم لإعادة التعيين.", "device_limit_reached" => "وصل الاشتراك إلى حد الأجهزة المسموح به لهذا البرنامج.", "license_expired" => "انتهى الاشتراك.", "product_not_in_trial" => "التجربة المجانية خاصة بـFile Sentinel فقط.", "license_unavailable" => "الكود غير صالح أو معطّل.", _ => "تحقق من الكود وحاول مجددًا." });
                 throw new HttpRequestException("License service temporarily unavailable.");
             }
 

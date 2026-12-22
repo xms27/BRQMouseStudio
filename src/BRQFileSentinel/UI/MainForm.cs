@@ -110,7 +110,7 @@ internal sealed class MainForm : Form
     }
     private async Task ToggleMonitoringAsync(Button button)
     {
-        if (!license.AllowsRealtime) { MessageBox.Show(this, "Real-time monitoring is available in Plus and Business editions.", "Edition feature", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        if (!license.AllowsRealtime) { MessageBox.Show(this, "Real-time monitoring is available only with a valid File Sentinel license.", "Edition feature", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
         settings = settings with { RealTimeEnabled = !settings.RealTimeEnabled }; await store.SaveSettingsAsync(settings);
         monitor.Start(settings, license); button.Text = settings.RealTimeEnabled ? "Pause monitoring" : "Start monitoring";
         await store.AppendEventAsync(new(DateTimeOffset.UtcNow, EventKind.Schedule, "", settings.RealTimeEnabled ? "Real-time file monitoring started." : "Real-time file monitoring paused."));
@@ -133,6 +133,7 @@ internal sealed class MainForm : Form
     }
     private async Task RestoreSelectedAsync()
     {
+        if (!license.AllowsQuarantine) { MessageBox.Show(this, "Quarantine and restore are available in Pro and Ultimate.", "Edition feature"); return; }
         if (quarantineList.SelectedItems.Count == 0) return;
         var item = quarantineList.SelectedItems[0].Tag as QuarantineItem; if (item is null) return;
         using var save = new SaveFileDialog { FileName = Path.GetFileName(item.OriginalPath), InitialDirectory = Path.GetDirectoryName(item.OriginalPath), OverwritePrompt = true };
@@ -166,6 +167,7 @@ internal sealed class MainForm : Form
     {
         if (IsDisposed || Disposing) return;
         await store.AppendEventAsync(new(DateTimeOffset.UtcNow, EventKind.Error, result.Path, string.Join("; ", result.Findings.Select(f => f.Title)), result.Sha256, severity));
+        if (!license.AllowsQuarantine) { AddMessage("Review indicator: " + Path.GetFileName(result.Path) + " · quarantine is available in Pro and Ultimate."); await RefreshHistoryAsync(); return; }
         var answer = MessageBox.Show(this, $"Static indicators require review:\n{result.Path}\n\n{string.Join("\n", result.Findings.Select(f => "• " + f.Title + ": " + f.Detail))}\n\nMove the unchanged file to local quarantine? This does not delete or execute it.", "Review indicator", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
         if (answer == DialogResult.Yes) await QuarantineSelectedAsync(result);
         await RefreshHistoryAsync();

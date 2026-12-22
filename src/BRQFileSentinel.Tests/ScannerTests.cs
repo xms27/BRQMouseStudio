@@ -50,9 +50,10 @@ public sealed class ScannerTests
     }
 
     [Theory]
-    [InlineData("basic", false, false, false)]
-    [InlineData("plus", true, true, true)]
-    [InlineData("business", true, true, true)]
+    [InlineData("free-trial", true, false, false)]
+    [InlineData("starter", true, false, false)]
+    [InlineData("pro", true, true, true)]
+    [InlineData("ultimate", true, true, true)]
     public void LicenseEntitlementsMatchPublishedEditions(string edition, bool realtime, bool schedule, bool multiFolder)
     {
         var state = new LicenseState(true, edition, DateTimeOffset.UtcNow.AddDays(30), null);

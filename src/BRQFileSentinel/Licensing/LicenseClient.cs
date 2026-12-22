@@ -52,7 +52,7 @@ public sealed class LicenseClient
         if (!root.TryGetProperty("ok", out var ok) || ok.ValueKind != JsonValueKind.True)
         {
             string error = root.TryGetProperty("error", out var e) ? e.GetString() ?? "" : "";
-            throw new InvalidOperationException(error switch { "device_mismatch" => "This license is bound to another device.", "license_unavailable" => "Code is invalid, disabled, or not issued for File Sentinel.", "invalid_plan" => "License plan is invalid.", _ => "License activation was rejected." });
+            throw new InvalidOperationException(error switch { "device_mismatch" => "This license is bound to another device.", "device_limit_reached" => "This subscription has reached its device limit for File Sentinel.", "license_expired" => "This subscription has expired.", "product_not_in_trial" => "The free trial applies to File Sentinel only.", "license_unavailable" => "Code is invalid, disabled, or not issued for File Sentinel.", "invalid_plan" => "License plan is invalid.", _ => "License activation was rejected." });
         }
         string token = root.GetProperty("token").GetString() ?? throw new CryptographicException("Missing token.");
         string publicKey = ReadKey(root.GetProperty("publicKey"));
@@ -83,7 +83,7 @@ public sealed class LicenseClient
             if (!ecdsa.VerifyData(Encoding.ASCII.GetBytes(parts[0] + "." + parts[1]), FromB64(parts[2]), HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation)) return false;
             using var payload = JsonDocument.Parse(FromB64(parts[1])); var p = payload.RootElement;
             if (p.GetProperty("iss").GetString() != "brqmouse-license" || p.GetProperty("aud").GetString() != "brq-file-sentinel-client") return false;
-            if (p.GetProperty("product").GetString() != "file-sentinel" || p.GetProperty("plan").GetString() != expectedPlan || !new[] { "basic", "plus", "business" }.Contains(expectedPlan)) return false;
+            if (p.GetProperty("product").GetString() != "file-sentinel" || p.GetProperty("plan").GetString() != expectedPlan || !new[] { "free-trial", "starter", "pro", "ultimate" }.Contains(expectedPlan)) return false;
             if (p.GetProperty("deviceHash").GetString() != DeviceHash) return false;
             expiry = DateTimeOffset.FromUnixTimeSeconds(p.GetProperty("exp").GetInt64());
             return expiry > DateTimeOffset.UtcNow && ecdsa.KeySize == 256;

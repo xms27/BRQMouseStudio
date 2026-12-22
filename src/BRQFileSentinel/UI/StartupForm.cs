@@ -25,7 +25,7 @@ internal sealed class StartupForm : Form
         box.Controls.Add(new Label { Text = "File analysis, event history and quarantine stay on this PC. License checks use BRQ over HTTPS.", Dock = DockStyle.Fill, AutoSize = true }, 0, 1);
         code.Dock = DockStyle.Fill; box.Controls.Add(code, 0, 2);
         activate.BackColor = Color.FromArgb(126, 75, 205); activate.ForeColor = Color.White; activate.FlatStyle = FlatStyle.Flat; activate.Click += async (_, _) => await ActivateAsync(); box.Controls.Add(activate, 0, 3);
-        message.Dock = DockStyle.Fill; message.Text = "Commercial editions: Basic, Plus and Business. Enter the code issued for BRQ File Sentinel."; box.Controls.Add(message, 0, 4);
+        message.Dock = DockStyle.Fill; message.Text = "Enter your BRQ subscription code. Paid editions also activate BRQ Mouse Studio with the same code; the free trial is for File Sentinel only."; box.Controls.Add(message, 0, 4);
         var cancel = new Button { Text = "Exit", AutoSize = true, FlatStyle = FlatStyle.Flat }; cancel.Click += (_, _) => Close(); box.Controls.Add(cancel, 0, 5);
         box.Controls.Add(new Label { Text = "This application does not execute scanned files or replace Windows Defender.", ForeColor = Color.Silver, AutoSize = true }, 0, 6);
         Shown += async (_, _) => await CheckExistingAsync();

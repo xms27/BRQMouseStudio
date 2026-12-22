@@ -7,7 +7,7 @@ internal sealed class SettingsForm : Form
 {
     private readonly ListBox folders = new() { Dock = DockStyle.Fill, IntegralHeight = false };
     private readonly ListBox exclusions = new() { Dock = DockStyle.Fill, IntegralHeight = false };
-    private readonly CheckBox realtime = new() { Text = "Enable real-time monitoring (Plus/Business)", AutoSize = true };
+    private readonly CheckBox realtime = new() { Text = "Enable limited real-time monitoring (File Sentinel editions)", AutoSize = true };
     private readonly CheckBox startup = new() { Text = "Start BRQ File Sentinel when I sign in (optional)", AutoSize = true };
     private readonly NumericUpDown interval = new() { Minimum = 1, Maximum = 168, Value = 24, Width = 100 };
     private readonly LicenseState license;
@@ -24,7 +24,8 @@ internal sealed class SettingsForm : Form
         var excludeButtons = new FlowLayoutPanel { Dock = DockStyle.Fill }; var addEx = Button("Add exclusion"); addEx.Click += (_, _) => { using var d = new FolderBrowserDialog(); if (d.ShowDialog(this) == DialogResult.OK && !exclusions.Items.Contains(d.SelectedPath)) exclusions.Items.Add(d.SelectedPath); }; var removeEx = Button("Remove selected"); removeEx.Click += (_, _) => { if (exclusions.SelectedIndex >= 0) exclusions.Items.RemoveAt(exclusions.SelectedIndex); }; excludeButtons.Controls.AddRange(new Control[] { addEx, removeEx }); layout.Controls.Add(excludeButtons, 1, 2);
         var options = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown }; options.Controls.Add(realtime); options.Controls.Add(new Label { Text = "Scheduled scan interval (hours). Runs only while the app is open:", AutoSize = true }); options.Controls.Add(interval); options.Controls.Add(startup); options.Controls.Add(new Label { Text = "Startup adds a current-user Run entry only after you enable it. No Windows service or admin rights.", AutoSize = true, ForeColor = Color.Silver }); layout.Controls.Add(options, 0, 4); layout.SetColumnSpan(options, 2);
         var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft }; var save = Button("Save settings"); save.Click += (_, _) => Save(current); var cancel = Button("Cancel"); cancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); }; actions.Controls.AddRange(new Control[] { save, cancel }); layout.Controls.Add(actions, 0, 5); layout.SetColumnSpan(actions, 2);
-        if (!license.AllowsRealtime) { realtime.Enabled = false; interval.Enabled = false; }
+        if (!license.AllowsRealtime) realtime.Enabled = false;
+        if (!license.AllowsSchedules) interval.Enabled = false;
         if (!license.AllowsMultiFolder && folders.Items.Count > 1) { while (folders.Items.Count > 1) folders.Items.RemoveAt(folders.Items.Count - 1); }
     }
 
@@ -32,7 +33,7 @@ internal sealed class SettingsForm : Form
     {
         var folderList = folders.Items.Cast<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (folderList.Count == 0) { MessageBox.Show(this, "Select at least one monitored folder."); return; }
-        int cap = license.Edition == "business" ? 20 : license.Edition == "plus" ? 5 : 1;
+        int cap = license.Edition == "ultimate" ? 20 : license.Edition == "pro" ? 5 : 1;
         if (folderList.Count > cap) { MessageBox.Show(this, $"Your edition supports up to {cap} monitored folder(s)."); return; }
         if (startup.Checked != StartupRegistration.IsEnabled())
         {
