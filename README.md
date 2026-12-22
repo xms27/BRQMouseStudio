@@ -26,3 +26,7 @@
 المصدر في `src/BRQMouseStudio/`، وسكربت البناء المحلي في `scripts/build-windows.ps1`، وإعداد Inno Setup في `installer/BRQMouseStudio.iss`. اتبع [دليل بناء Windows](docs/BUILD.md) أو [دليل GitHub Actions من الهاتف](docs/GITHUB-ACTIONS.md).
 
 فحوص الموقع محليًا: `python3 scripts/validate-site.py` ثم `bash scripts/build-site.sh`. سكربت النشر `scripts/build-site.sh` لا يعتمد على Python في بيئة الاستضافة. تجميع التطبيق يتم عبر Windows GitHub Actions؛ CI يثبت نجاح التجميع، ويذكر تقرير 0.5.0 أن مالك المشروع أكد اختباره يدويًا على Windows.
+
+## BRQ File Sentinel
+
+يضم المستودع أيضًا مصدر BRQ File Sentinel كتطبيق Windows منفصل. راجع [دليل File Sentinel](docs/FILE-SENTINEL.md) للوظائف والخصوصية وحدود الفحص، و[دليل بنائه وإصداره](docs/BUILD-FILESENTINEL.md) للاختبارات ومتطلبات التوقيع وخطوات خدمة الترخيص. لا تخلط وسوم File Sentinel `filesentinel-v*` مع إصدارات Mouse Studio `v*`.

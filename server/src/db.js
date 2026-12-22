@@ -16,7 +16,7 @@ export async function migrate(pool) {
   const connection = await pool.getConnection();
   try {
     await connection.query('CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(128) NOT NULL PRIMARY KEY, applied_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ENGINE=InnoDB');
-    for (const version of ['001_init', '002_key_rate_limit']) {
+    for (const version of ['001_init', '002_key_rate_limit', '003_file_sentinel']) {
       const [rows] = await connection.execute('SELECT version FROM schema_migrations WHERE version=?', [version]);
       if (rows.length) continue;
       const fs = await import('node:fs/promises');

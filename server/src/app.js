@@ -71,6 +71,26 @@ export function createApp({ config, pool, privateKey }) {
     res.set('Cache-Control', 'no-store').status(result.status).json(result.body);
   }));
 
+  app.use('/api/file-sentinel/license', wrap(async (req, res, next) => {
+    try {
+      const ipHash = sha256(req.ip || 'unknown');
+      const minute = Math.floor(Date.now() / 60000);
+      const bucket = minute * 60000;
+      await pool.execute('INSERT INTO license_rate_limits(bucket_start,ip_hash,hits) VALUES(?,?,1) ON DUPLICATE KEY UPDATE hits=hits+1', [bucket, ipHash]);
+      const [rows] = await pool.execute('SELECT hits FROM license_rate_limits WHERE bucket_start=? AND ip_hash=?', [bucket, ipHash]);
+      if (rows[0]?.hits > 30) return res.status(429).json({ ok: false, error: 'rate_limited' });
+      return next();
+    } catch { return res.status(503).json({ ok: false, error: 'temporarily_unavailable' }); }
+  }));
+  app.post('/api/file-sentinel/license/activate', wrap(async (req, res) => {
+    const result = await service.activate(req.body?.code, req.body?.deviceHash, req.ip, 'file-sentinel');
+    res.set('Cache-Control', 'no-store').status(result.status).json(result.body);
+  }));
+  app.post('/api/file-sentinel/license/verify', wrap(async (req, res) => {
+    const result = await service.verify(req.body?.token, req.body?.deviceHash, 'file-sentinel');
+    res.set('Cache-Control', 'no-store').status(result.status).json(result.body);
+  }));
+
   app.use('/api/auth', oauthRouter({ config, express, pool }));
 
   app.get('/admin', (_req, res) => {
@@ -93,7 +113,8 @@ export function createApp({ config, pool, privateKey }) {
 
   admin.get('/overview', wrap(async (_req, res) => {
     const [rows] = await pool.execute(
-      "SELECT COUNT(*) AS total, COALESCE(SUM(status='active'),0) AS active, COALESCE(SUM(status='disabled'),0) AS disabled, COALESCE(SUM(device_hash IS NULL),0) AS unassigned FROM licenses",
+      "SELECT COUNT(*) AS total, COALESCE(SUM(status='active'),0) AS active, COALESCE(SUM(status='disabled'),0) AS disabled, COALESCE(SUM(device_hash IS NULL),0) AS unassigned FROM licenses WHERE product_code=?",
+      [_req.query.product === 'file-sentinel' ? 'file-sentinel' : 'mouse-studio'],
     );
     res.set('Cache-Control', 'no-store').json(rows[0] || { total: 0, active: 0, disabled: 0, unassigned: 0 });
   }));
@@ -101,13 +122,16 @@ export function createApp({ config, pool, privateKey }) {
   admin.post('/licenses/batch', wrap(async (req, res) => {
     const count = Number(req.body?.count);
     if (!Number.isInteger(count) || count < 1 || count > 500) return res.status(400).json({ error: 'count_must_be_1_to_500' });
+    const productCode = req.body?.productCode === 'file-sentinel' ? 'file-sentinel' : req.body?.productCode === 'mouse-studio' || !req.body?.productCode ? 'mouse-studio' : null;
+    const planCode = req.body?.planCode || null;
+    if (!productCode || (productCode === 'file-sentinel' && !['basic', 'plus', 'business'].includes(planCode)) || (productCode === 'mouse-studio' && planCode !== null)) return res.status(400).json({ error: 'invalid_product_or_plan' });
     const conn = await pool.getConnection();
     const issued = [];
     try {
       await conn.beginTransaction();
       for (let i = 0; i < count; i++) {
         const code = generateCode();
-        await conn.execute('INSERT INTO licenses(code_hash) VALUES(?)', [service.hashCode(code)]);
+        await conn.execute('INSERT INTO licenses(code_hash,product_code,plan_code) VALUES(?,?,?)', [service.hashCode(code), productCode, planCode]);
         issued.push(code);
       }
       await conn.commit();
@@ -120,8 +144,9 @@ export function createApp({ config, pool, privateKey }) {
     }
   }));
 
-  admin.get('/licenses', wrap(async (_req, res) => {
-    const [rows] = await pool.execute('SELECT id,status,device_hash,activated_at,created_at,updated_at FROM licenses ORDER BY id DESC LIMIT 500');
+  admin.get('/licenses', wrap(async (req, res) => {
+    const product = req.query.product === 'file-sentinel' ? 'file-sentinel' : 'mouse-studio';
+    const [rows] = await pool.execute('SELECT id,status,device_hash,activated_at,created_at,updated_at,product_code,plan_code FROM licenses WHERE product_code=? ORDER BY id DESC LIMIT 500', [product]);
     res.set('Cache-Control', 'no-store').json(rows);
   }));
   admin.patch('/licenses/:id/disable', wrap(async (req, res) => {
@@ -137,8 +162,9 @@ export function createApp({ config, pool, privateKey }) {
     res.json({ ok: result.affectedRows === 1 });
   }));
   admin.get('/licenses.csv', wrap(async (_req, res) => {
-    const [rows] = await pool.execute('SELECT id,status,device_hash,activated_at,created_at FROM licenses ORDER BY id');
-    const lines = ['id,status,device_hash,activated_at,created_at', ...rows.map(row => [row.id, row.status, row.device_hash, row.activated_at, row.created_at].map(csvCell).join(','))];
+    const product = _req.query.product === 'file-sentinel' ? 'file-sentinel' : 'mouse-studio';
+    const [rows] = await pool.execute('SELECT id,status,device_hash,activated_at,created_at,product_code,plan_code FROM licenses WHERE product_code=? ORDER BY id', [product]);
+    const lines = ['id,status,device_hash,activated_at,created_at,product_code,plan_code', ...rows.map(row => [row.id, row.status, row.device_hash, row.activated_at, row.created_at, row.product_code, row.plan_code].map(csvCell).join(','))];
     res.set('Cache-Control', 'no-store').type('text/csv').set('Content-Disposition', 'attachment; filename="licenses.csv"').send(lines.join('\r\n'));
   }));
   admin.post('/logout', (req, res) => {

@@ -1,0 +1,93 @@
+name: Build BRQ File Sentinel
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/BRQFileSentinel/**'
+      - 'src/BRQFileSentinel.Tests/**'
+      - 'installer/BRQFileSentinel.iss'
+      - 'scripts/build-filesentinel.ps1'
+      - '.github/workflows/filesentinel.yml'
+      - 'server/src/**'
+      - 'server/migrations/**'
+      - 'server/test/**'
+      - 'server/public/**'
+    tags:
+      - 'filesentinel-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify licensing API syntax and tests
+        shell: pwsh
+        run: |
+          cd server
+          npm ci
+          npm test
+      - name: Run Windows unit tests
+        run: dotnet test src/BRQFileSentinel.Tests/BRQFileSentinel.Tests.csproj -c Release
+      - name: Publish application
+        run: dotnet publish src/BRQFileSentinel/BRQFileSentinel.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $compiler = @("${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe", "$env:ProgramFiles\Inno Setup 7\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $compiler) { throw 'Inno Setup compiler not found.' }
+          & $compiler installer/BRQFileSentinel.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
+      - name: Sign installer (required for tagged releases)
+        if: startsWith(github.ref, 'refs/tags/filesentinel-v')
+        env:
+          CERT_BASE64: ${{ secrets.WINDOWS_SIGNING_CERT_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PASSWORD }}
+        shell: pwsh
+        run: |
+          if (-not $env:CERT_BASE64 -or -not $env:CERT_PASSWORD) { throw 'A valid code-signing certificate is required for a public tagged release. Configure WINDOWS_SIGNING_CERT_BASE64 and WINDOWS_SIGNING_PASSWORD.' }
+          $pfx = Join-Path $env:RUNNER_TEMP 'brq-signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_BASE64))
+          $exe = Get-ChildItem artifacts/installer/filesentinel/*.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Installer EXE missing.' }
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signtool) { throw 'SignTool not found.' }
+          & $signtool.FullName sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $pfx /p $env:CERT_PASSWORD $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw "Signing failed: $LASTEXITCODE" }
+          & $signtool.FullName verify /pa /v $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'Signature verification failed.' }
+          Remove-Item $pfx -Force
+      - name: Calculate installer checksum
+        shell: pwsh
+        run: Get-ChildItem artifacts/installer/filesentinel/*.exe | Get-FileHash -Algorithm SHA256 | Format-List
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRQ-File-Sentinel-Windows-Installer
+          path: artifacts/installer/filesentinel/*.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/filesentinel-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem artifacts/installer/filesentinel/*.exe | Select-Object -First 1
+          if (-not $installer) { throw 'Signed installer is required for release.' }
+          gh release create "$env:RELEASE_TAG" "$($installer.FullName)" --title "BRQ File Sentinel $env:RELEASE_TAG" --notes "Windows CI tests and build passed. Installer is code-signed and checksum is available in the workflow logs. This first release provides limited static indicators only; it is not a full antivirus product. Manual Windows testing must be recorded before describing this build as production validated."
+          if ($LASTEXITCODE -ne 0) { throw "Release publish failed: $LASTEXITCODE" }

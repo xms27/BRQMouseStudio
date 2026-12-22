@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BRQFileSentinel</AssemblyName>
+    <RootNamespace>BRQFileSentinel</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+    <Version>0.1.0</Version>
+    <AssemblyTitle>BRQ File Sentinel</AssemblyTitle>
+    <Product>BRQ File Sentinel</Product>
+    <Authors>BRQ</Authors>
+    <Description>Local file activity monitoring and transparent static indicators for Windows.</Description>
+  </PropertyGroup>
+</Project>
