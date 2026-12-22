@@ -37,12 +37,12 @@ public sealed class ScannerTests
     }
 
     [Fact]
-    public async Task ScannerSkipsOversizeAndChangingFilesSafely()
+    public async Task ScannerSkipsOversizeFiles()
     {
         string root = Path.Combine(Path.GetTempPath(), "brq-test-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(root);
         try
         {
-            string file = Path.Combine(root, "large.bin"); await File.WriteAllBytesAsync(file, new byte[2048]);
+            string file = Path.Combine(root, "large.bin"); await File.WriteAllBytesAsync(file, new byte[2 * 1024 * 1024]);
             var result = await new StaticScanner(1).ScanAsync(file);
             Assert.StartsWith("Skipped", result.Status);
         }
